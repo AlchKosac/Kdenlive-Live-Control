@@ -1,0 +1,26 @@
+# Local Kdenlive state and generated projects
+test/*.kdenlive
+test/kdenlive-testrc
+test/*.mp4
+test/*.mov
+test/*.wav
+test/*.png
+
+# Python and Windows noise
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+Thumbs.db
+Desktop.ini
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+config.local.*

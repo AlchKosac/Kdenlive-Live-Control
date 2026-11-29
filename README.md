@@ -1,0 +1,58 @@
+# Kdenlive Live Control
+
+Windows live-control bridge for [Kdenlive](https://kdenlive.org/) and the
+local [`mcp-kdenlive`](https://github.com/mhbxyz/kdenlive-mcp) project tools.
+
+The bridge opens a `.kdenlive` project in the visible Kdenlive application
+through Kdenlive's own Windows launcher/IPC. It does not synthesize mouse input
+and it does not replace a project file that Kdenlive has open in memory.
+
+## What is included
+
+- `bridge/open-kdenlive-project.ps1` — standalone Windows launcher helper.
+- `bridge/live.py` — Python helper used by the MCP integration.
+- `bridge/README.md` — integration notes.
+- `test/` — local test fixtures; media and generated project files are ignored
+  and are not published.
+
+The main project-editing operations remain provided by `mcp-kdenlive`. This
+repository contains the Windows live projection layer and its integration
+code; it is not a fork of the complete upstream MCP server.
+
+## Requirements
+
+- Windows 10/11
+- Kdenlive 26.x installed
+- Python environment containing `mcp-kdenlive`
+- GitHub CLI (`gh`) only when publishing or maintaining the repository
+
+## Configuration
+
+The MCP server needs these environment variables:
+
+```text
+KDENLIVE_MCP_KDENLIVE=C:\\Program Files\\Kdenlive\\bin\\kdenlive.exe
+KDENLIVE_MCP_LIVE_BRIDGE=C:\\path\\to\\bridge\\open-kdenlive-project.ps1
+```
+
+After the live tool is registered in the MCP server, call:
+
+```text
+open_project_live(path="C:\\path\\to\\project.kdenlive")
+```
+
+The helper starts Kdenlive when it is not running and forwards the project path
+to the existing instance when it is already open.
+
+## Safety
+
+Use a new destination file for file-based edits and then project that result
+into Kdenlive. This avoids Kdenlive overwriting an externally modified file
+from its in-memory state. Do not commit personal Codex configuration, access
+tokens, private media, or generated project files.
+
+## License
+
+The code in this repository is MIT licensed. Kdenlive and `mcp-kdenlive` are
+separate projects with their own licenses; see their upstream repositories for
+their licensing and attribution requirements.
