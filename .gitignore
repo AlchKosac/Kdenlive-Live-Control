@@ -5,6 +5,9 @@ test/*.mp4
 test/*.mov
 test/*.wav
 test/*.png
+test/**/*.png
+test/**/*.framemd5
+test/**/*.gray
 
 # Python and Windows noise
 __pycache__/
