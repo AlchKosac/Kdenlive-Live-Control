@@ -206,6 +206,8 @@ MCP wrapper přidává vlastní nástroje:
   `speed=0.5` zpomalí video na polovinu, `speed=2.0` ho zrychlí dvojnásobně.
 - `create_logo_overlay_media` — vyrenderuje logo přes video s pozicí `x/y`,
   velikostí a průhledností; výsledný klip lze vložit do projektu.
+- `normalize_audio_media` — normalizuje finální nebo master audio na cílové
+  LUFS, true peak a loudness range.
 
 Barevná korekce, postprocessing, výřezy a maskování se řeší přes upstream MCP
 nástroje `list_effects`, `add_effect`, `update_effect` a `remove_effect`.

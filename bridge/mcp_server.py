@@ -29,6 +29,7 @@ CAPABILITIES = ROOT / "bridge" / "list-mlt-capabilities.ps1"
 DIAGNOSE = ROOT / "bridge" / "diagnose-bridge.ps1"
 SPEED_MEDIA = ROOT / "bridge" / "create-speed-adjusted-media.ps1"
 LOGO_OVERLAY = ROOT / "bridge" / "create-logo-overlay-media.ps1"
+NORMALIZE_AUDIO = ROOT / "bridge" / "normalize-audio-media.ps1"
 
 
 def _run_transition(
@@ -267,6 +268,20 @@ def _create_logo_overlay(input_video: str, logo: str, output_video: str, x: int,
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
         raise ProjectError("logo_overlay_invalid_output", "Logo overlay helper returned invalid JSON.", "Inspect the FFmpeg helper output.") from exc
+
+
+def _normalize_audio_media(input_media: str, output_media: str, integrated_loudness: float, true_peak: float, loudness_range: float) -> dict[str, Any]:
+    args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(NORMALIZE_AUDIO),
+            "-InputMedia", str(Path(input_media).expanduser().resolve()), "-OutputMedia", str(Path(output_media).expanduser().resolve()),
+            "-IntegratedLoudness", str(integrated_loudness), "-TruePeak", str(true_peak), "-LoudnessRange", str(loudness_range)]
+    result = subprocess.run(args, capture_output=True, text=True, timeout=900, check=False)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("audio_normalization_failed", detail or "Audio normalization failed.", "Check the input media and FFmpeg installation.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("audio_normalization_invalid_output", "Audio normalization returned invalid JSON.", "Inspect the FFmpeg helper output.") from exc
 
 
 def _append_project_history(target: Path, plan_file: Path, result: dict[str, Any]) -> str:
@@ -593,6 +608,20 @@ def build_extended_server():
         opacity: float = 1.0,
     ) -> dict[str, Any]:
         return _create_logo_overlay(input_video, logo, output_video, x, y, width, height, opacity)
+
+    @server.tool(
+        name="normalize_audio_media",
+        title="Normalize audio media",
+        description="Render media with loudness normalization using LUFS, true-peak and loudness-range targets.",
+    )
+    def normalize_audio_media(
+        input_media: str,
+        output_media: str,
+        integrated_loudness: float = -16.0,
+        true_peak: float = -1.5,
+        loudness_range: float = 11.0,
+    ) -> dict[str, Any]:
+        return _normalize_audio_media(input_media, output_media, integrated_loudness, true_peak, loudness_range)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",

@@ -62,6 +62,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   with optional audio muting.
 - `create_logo_overlay_media` — renders an image/logo over video with explicit
   position, size and opacity.
+- `normalize_audio_media` — renders media to a target integrated loudness,
+  true peak and loudness range.
 - Upstream `list_effects`, `add_effect`, `update_effect` and `remove_effect`
   cover color correction, postprocessing, crop, transform and mask effects.
 - Upstream `add_title` supports text overlays with alignment or exact `x/y`
