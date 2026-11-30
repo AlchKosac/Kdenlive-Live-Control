@@ -1,0 +1,83 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$Manifest,
+
+    [Parameter(Mandatory = $true)]
+    [string]$Scenario,
+
+    [Parameter(Mandatory = $true)]
+    [string]$OutputJson,
+
+    [int]$Fps = 24
+)
+
+$ErrorActionPreference = 'Stop'
+$manifestData = Get-Content -Raw -LiteralPath $Manifest | ConvertFrom-Json
+$scenarioData = Get-Content -Raw -LiteralPath $Scenario | ConvertFrom-Json
+if (-not $scenarioData.beats) { throw 'Scenario must contain a beats array.' }
+
+$takes = @($manifestData.takes | Where-Object { $_.status -eq 'matched' })
+$plans = [System.Collections.Generic.List[object]]::new()
+foreach ($beat in $scenarioData.beats) {
+    if ($null -eq $beat.start_seconds -or $null -eq $beat.end_seconds) {
+        throw "Beat '$($beat.id)' must define start_seconds and end_seconds."
+    }
+    $preferred = @($beat.preferred_files)
+    $candidates = foreach ($take in $takes) {
+        $delta = [math]::Abs([double]$take.master_start_seconds - [double]$beat.start_seconds)
+        $preferredBonus = if ($preferred -contains $take.name -or $preferred -contains $take.file) { 2.0 } else { 0.0 }
+        $confidenceBonus = switch ($take.confidence) { 'high' { 2.0 } 'medium' { 1.0 } default { 0.0 } }
+        [pscustomobject]@{
+            take = $take
+            score = $preferredBonus + $confidenceBonus - $delta
+            delta_seconds = $delta
+        }
+    }
+    $best = $candidates | Sort-Object score -Descending | Select-Object -First 1
+    if ($null -eq $best -or $best.score -lt -5) {
+        $plans.Add([ordered]@{
+            id = $beat.id
+            status = 'unresolved'
+            start_frame = [math]::Round([double]$beat.start_seconds * $Fps)
+            end_frame = [math]::Round([double]$beat.end_seconds * $Fps)
+            reason = 'No sufficiently confident audio-synchronized take was found.'
+            requested = $beat
+        })
+        continue
+    }
+    $plans.Add([ordered]@{
+        id = $beat.id
+        status = 'planned'
+        start_frame = [math]::Round([double]$beat.start_seconds * $Fps)
+        end_frame = [math]::Round([double]$beat.end_seconds * $Fps)
+        source_in_seconds = [math]::Max(0, [double]$beat.start_seconds - [double]$best.take.master_start_seconds)
+        source_out_seconds = [math]::Max(0, [double]$beat.end_seconds - [double]$best.take.master_start_seconds)
+        file = $best.take.file
+        take_name = $best.take.name
+        master_start_seconds = $best.take.master_start_seconds
+        offset_seconds = $best.take.offset_seconds
+        sync_score = $best.take.correlation
+        confidence = $best.take.confidence
+        selection_score = [math]::Round($best.score, 4)
+        requested = $beat
+    })
+}
+
+$result = [ordered]@{
+    status = 'ok'
+    master_audio = $manifestData.master_audio
+    fps = $Fps
+    scenario = (Resolve-Path -LiteralPath $Scenario).Path
+    generated_at_utc = [DateTime]::UtcNow.ToString('o')
+    summary = [ordered]@{
+        total_beats = $plans.Count
+        planned = @($plans | Where-Object status -eq 'planned').Count
+        unresolved = @($plans | Where-Object status -eq 'unresolved').Count
+    }
+    beats = $plans
+}
+$parent = Split-Path -Parent $OutputJson
+if ($parent) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+$result | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $OutputJson -Encoding UTF8
+Get-Content -Raw -LiteralPath $OutputJson

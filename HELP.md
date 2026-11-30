@@ -123,6 +123,8 @@ MCP wrapper přidává dva nástroje:
 - `add_track_transition` — zapíše přechod do nové projektové kopie.
 - `apply_track_transition_live` — provede stejný zápis a následně kopii otevře v
   jediné viditelné instanci Kdenlive.
+- `plan_edit_from_scenario` — vytvoří `edit-plan.json` z manifestu a scénářových
+  beatů a vrátí nevyřešené beaty místo náhodných výběrů.
 
 To stále není interní API Kdenlive: živé zobrazení se obnovuje standardní akcí Open,
 ale editace a refresh jsou nyní jedna MCP operace.
@@ -137,6 +139,20 @@ potom se teprve rozhoduje o střihu podle scénáře. Plánovaná pipeline je:
 3. Vizuální kontrola rtů a skóre jistoty — nutné u take bez použitelného audia.
 4. `plan_edit_from_scenario` — výběr záběrů podle scénáře a lipsync skóre.
 5. `build_kdenlive_project_from_plan` — oddělené video/audio tracky a master audio.
+
+Z audio manifestu lze vytvořit první edit plan podle scénářových beatů:
+
+```powershell
+.\bridge\plan-edit-from-scenario.ps1 `
+  -Manifest analysis\lipsync-manifest.json `
+  -Scenario examples\lipsync-scenario.json `
+  -OutputJson analysis\edit-plan.json `
+  -Fps 24
+```
+
+Plán bezpečně označí beaty bez dostatečně jistého synchronizovaného take jako
+`unresolved`; nevyplňuje je náhodným klipem. `preferred_files` je volitelná nápověda
+ze scénáře, později ji nahradí sémantické tagy z vision analyzátoru.
 
 ## Jak probíhá editace
 

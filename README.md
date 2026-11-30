@@ -31,6 +31,9 @@ and it does not replace a project file that Kdenlive has open in memory.
   word-alignment adapter.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that
   adapter; model weights stay outside Git.
+- `bridge/plan-edit-from-scenario.ps1` — converts a lipsync manifest and
+  scenario beats into a reviewable `edit-plan.json`.
+- `examples/lipsync-scenario.json` — minimal scenario-beat format.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored
@@ -39,7 +42,7 @@ and it does not replace a project file that Kdenlive has open in memory.
 The main project-editing operations remain provided by `mcp-kdenlive`. The
 configured local entry point now starts `bridge/mcp_server.py`, which preserves
 the upstream tools and adds `add_track_transition` plus
-`apply_track_transition_live`. Restart the MCP server (or Codex) after changing
+`apply_track_transition_live` plus `plan_edit_from_scenario`. Restart the MCP server (or Codex) after changing
 the configuration. The live operation remains file-backed, but the edit and
 single-instance Kdenlive refresh happen in one MCP call.
 

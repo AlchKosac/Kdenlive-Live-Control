@@ -7,6 +7,7 @@ projection step in the same MCP transaction when requested.
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -19,6 +20,7 @@ from mcp_kdenlive.server import build_server
 
 ROOT = Path(__file__).resolve().parent.parent
 TRANSITION = ROOT / "bridge" / "add-track-transition.ps1"
+PLAN = ROOT / "bridge" / "plan-edit-from-scenario.ps1"
 
 
 def _run_transition(
@@ -62,6 +64,27 @@ def _run_transition(
         "properties": properties,
         "helper_output": lines,
     }
+
+
+def _run_plan(manifest: str, scenario: str, destination: str, fps: int) -> dict[str, Any]:
+    manifest_path = Path(manifest).expanduser().resolve()
+    scenario_path = Path(scenario).expanduser().resolve()
+    target = Path(destination).expanduser().resolve()
+    if not manifest_path.is_file() or not scenario_path.is_file():
+        raise ProjectError("invalid_plan_input", "Manifest or scenario file does not exist.", "Pass existing JSON files.")
+    args = [
+        "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(PLAN),
+        "-Manifest", str(manifest_path), "-Scenario", str(scenario_path),
+        "-OutputJson", str(target), "-Fps", str(fps),
+    ]
+    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("plan_failed", detail or "Edit planner failed.", "Check the manifest and scenario JSON.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("plan_invalid_output", "Edit planner returned invalid JSON.", "Inspect the planner output.") from exc
 
 
 def build_extended_server():
@@ -112,6 +135,22 @@ def build_extended_server():
         result = _run_transition(path, service, a_track, b_track, in_frame, out_frame, properties or [], destination, overwrite)
         result["live"] = live.open_project(result["project"], os.environ.get("KDENLIVE_MCP_KDENLIVE", "kdenlive.exe"))
         return result
+
+    @server.tool(
+        name="plan_edit_from_scenario",
+        title="Plan edit from scenario",
+        description=(
+            "Choose audio-synchronized takes for scenario beats and write a reviewable edit "
+            "plan JSON. Unresolved beats are reported instead of being filled with guesses."
+        ),
+    )
+    def plan_edit_from_scenario(
+        manifest: str,
+        scenario: str,
+        destination: str,
+        fps: int = 24,
+    ) -> dict[str, Any]:
+        return _run_plan(manifest, scenario, destination, fps)
 
     return server
 

@@ -1,0 +1,18 @@
+{
+  "beats": [
+    {
+      "id": "opening",
+      "start_seconds": 0.0,
+      "end_seconds": 4.0,
+      "preferred_files": ["take_01.mp4"],
+      "description": "Opening performance shot"
+    },
+    {
+      "id": "chorus",
+      "start_seconds": 4.0,
+      "end_seconds": 8.0,
+      "preferred_files": ["take_02.mp4"],
+      "description": "Chorus close-up"
+    }
+  ]
+}
