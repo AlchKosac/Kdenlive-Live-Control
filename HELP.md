@@ -13,6 +13,7 @@
 | MCP transition extension | Registruje `add_track_transition` a `apply_track_transition_live` v lokálním MCP serveru | Ověřeno v aktivním Python prostředí |
 | Master Audio Sync | Najde posun audia take vůči hlavnímu audiu korelací PCM a vrátí JSON s offsetem a jistotou | První funkční vrstva |
 | Take Folder Analyzer | Projde celou složku takeů a vytvoří lipsync manifest seřazený podle shody | Funkční audio vrstva |
+| Scene Detector | Najde přirozené střihové body a scény pomocí FFmpeg scene score | Funkční fallback bez Python balíků |
 
 ## Užitečné příkazy
 
@@ -88,6 +89,20 @@ Pro celou složku takeů:
 Manifest rozlišuje `matched`, `low_confidence` a `unusable_audio`. Nízká korelace
 se nepoužije jako automaticky potvrzený lipsync; zůstane kandidátem pro vizuální
 analýzu nebo ruční kontrolu.
+
+Do manifestu lze přidat také přirozené střihové body:
+
+```powershell
+.\bridge\analyze-take-folder.ps1 `
+  -MasterAudio audio\master.wav `
+  -TakesFolder video\takes `
+  -OutputJson analysis\lipsync-manifest.json `
+  -IncludeScenes -SceneThreshold 0.35
+```
+
+Samostatně lze analyzovat jeden soubor přes `detect-video-scenes.ps1`. Tato vrstva
+není sémantické porozumění obsahu; pouze najde vizuální změny, které se hodí jako
+bezpečné hranice pro další výběr záběrů.
 
 MCP wrapper přidává dva nástroje:
 

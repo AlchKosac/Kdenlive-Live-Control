@@ -11,13 +11,16 @@ param(
 
     [double]$WindowSeconds = 4,
     [double]$SearchStepSeconds = 0.10,
-    [switch]$Recurse
+    [switch]$Recurse,
+    [switch]$IncludeScenes,
+    [double]$SceneThreshold = 0.35
 )
 
 $ErrorActionPreference = 'Stop'
 $master = (Resolve-Path -LiteralPath $MasterAudio).Path
 $folder = (Resolve-Path -LiteralPath $TakesFolder).Path
 $matcher = Join-Path $PSScriptRoot 'match-master-audio.ps1'
+$sceneDetector = Join-Path $PSScriptRoot 'detect-video-scenes.ps1'
 $extensions = @('.mp4', '.mov', '.mkv', '.webm', '.wav', '.mp3', '.m4a')
 $files = Get-ChildItem -LiteralPath $folder -File -Recurse:$Recurse |
     Where-Object { $extensions -contains $_.Extension.ToLowerInvariant() -and $_.FullName -ne $master }
@@ -25,6 +28,12 @@ $files = Get-ChildItem -LiteralPath $folder -File -Recurse:$Recurse |
 $items = [System.Collections.Generic.List[object]]::new()
 foreach ($file in $files) {
     try {
+        $sceneData = $null
+        if ($IncludeScenes) {
+            $sceneRaw = & $sceneDetector -Video $file.FullName -Threshold $SceneThreshold
+            if ($LASTEXITCODE -ne 0) { throw "Scene detector returned exit code $LASTEXITCODE." }
+            $sceneData = ($sceneRaw -join [Environment]::NewLine) | ConvertFrom-Json
+        }
         $raw = & $matcher -MasterAudio $master -TakeVideo $file.FullName `
             -WindowSeconds $WindowSeconds -SearchStepSeconds $SearchStepSeconds
         if ($LASTEXITCODE -ne 0) { throw "Audio matcher returned exit code $LASTEXITCODE." }
@@ -40,6 +49,8 @@ foreach ($file in $files) {
             correlation = $match.correlation
             confidence = $match.confidence
             method = $match.method
+            scenes = if ($sceneData) { $sceneData.scenes } else { @() }
+            scene_cut_count = if ($sceneData) { $sceneData.cut_count } else { $null }
         })
     }
     catch {
@@ -48,6 +59,8 @@ foreach ($file in $files) {
             name = $file.Name
             status = 'unusable_audio'
             error = $_.Exception.Message
+            scenes = @()
+            scene_cut_count = $null
         })
     }
 }
@@ -61,6 +74,8 @@ $result = [ordered]@{
         window_seconds = $WindowSeconds
         search_step_seconds = $SearchStepSeconds
         recursive = [bool]$Recurse
+        include_scenes = [bool]$IncludeScenes
+        scene_threshold = $SceneThreshold
     }
     summary = [ordered]@{
         total = $ordered.Count

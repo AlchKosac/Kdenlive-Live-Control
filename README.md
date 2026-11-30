@@ -25,6 +25,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   master track and reports correlation/confidence as JSON.
 - `bridge/analyze-take-folder.ps1` — batch-analyzes a folder of takes and writes
   a ranked lipsync manifest.
+- `bridge/detect-video-scenes.ps1` — detects candidate scene boundaries using
+  FFmpeg's scene score without requiring Python vision packages.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored
