@@ -58,6 +58,10 @@ and it does not replace a project file that Kdenlive has open in memory.
   overlaps before a project build.
 - `diagnose_bridge` — read-only readiness check for the complete local bridge
   environment.
+- `create_speed_adjusted_media` — renders a slow-motion or fast-motion copy
+  with optional audio muting.
+- Upstream `list_effects`, `add_effect`, `update_effect` and `remove_effect`
+  cover color correction, postprocessing, crop, transform and mask effects.
 - Upstream `list_render_presets`, `render_project` and `start_render` provide
   final video export with selectable Kdenlive presets; `get_render_job` polls
   asynchronous renders.

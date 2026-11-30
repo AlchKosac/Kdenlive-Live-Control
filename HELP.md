@@ -202,6 +202,13 @@ MCP wrapper přidává vlastní nástroje:
   projektu.
 - `diagnose_bridge` — read-only kontrola Kdenlive, MLT, FFmpeg, WhisperX a
   modelů na D:.
+- `create_speed_adjusted_media` — vytvoří slowmotion nebo zrychlenou kopii;
+  `speed=0.5` zpomalí video na polovinu, `speed=2.0` ho zrychlí dvojnásobně.
+
+Barevná korekce, postprocessing, výřezy a maskování se řeší přes upstream MCP
+nástroje `list_effects`, `add_effect`, `update_effect` a `remove_effect`.
+Přesný název služby a parametry je vhodné nejprve ověřit v katalogu efektů,
+protože se liší podle instalace MLT/Kdenlive.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek

@@ -27,6 +27,7 @@ ANNOTATIONS = ROOT / "bridge" / "apply-content-annotations.ps1"
 PIPELINE = ROOT / "bridge" / "prepare-lipsync-pipeline.ps1"
 CAPABILITIES = ROOT / "bridge" / "list-mlt-capabilities.ps1"
 DIAGNOSE = ROOT / "bridge" / "diagnose-bridge.ps1"
+SPEED_MEDIA = ROOT / "bridge" / "create-speed-adjusted-media.ps1"
 
 
 def _run_transition(
@@ -233,6 +234,23 @@ def _diagnose_bridge(model_cache: str = r"D:\ai-toolkit\models\huggingface") -> 
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
         raise ProjectError("diagnose_invalid_output", "Bridge diagnosis returned invalid JSON.", "Inspect the diagnostic helper output.") from exc
+
+
+def _create_speed_media(input_video: str, output_video: str, speed: float, mute_audio: bool) -> dict[str, Any]:
+    if speed <= 0:
+        raise ProjectError("invalid_speed", "Speed must be greater than zero.", "Use a positive speed factor such as 0.5 or 2.0.")
+    args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SPEED_MEDIA),
+            "-InputVideo", str(Path(input_video).expanduser().resolve()), "-OutputVideo", str(Path(output_video).expanduser().resolve()), "-Speed", str(speed)]
+    if mute_audio:
+        args.append("-MuteAudio")
+    result = subprocess.run(args, capture_output=True, text=True, timeout=900, check=False)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("speed_media_failed", detail or "Speed-adjusted media creation failed.", "Check the input video and FFmpeg installation.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("speed_media_invalid_output", "Speed helper returned invalid JSON.", "Inspect the FFmpeg helper output.") from exc
 
 
 def _append_project_history(target: Path, plan_file: Path, result: dict[str, Any]) -> str:
@@ -529,6 +547,19 @@ def build_extended_server():
         model_cache: str = r"D:\ai-toolkit\models\huggingface",
     ) -> dict[str, Any]:
         return _diagnose_bridge(model_cache)
+
+    @server.tool(
+        name="create_speed_adjusted_media",
+        title="Create speed-adjusted media",
+        description="Create a rendered slow-motion or fast-motion media copy with optional audio muting.",
+    )
+    def create_speed_adjusted_media(
+        input_video: str,
+        output_video: str,
+        speed: float,
+        mute_audio: bool = False,
+    ) -> dict[str, Any]:
+        return _create_speed_media(input_video, output_video, speed, mute_audio)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",
