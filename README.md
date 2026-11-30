@@ -35,6 +35,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   word-alignment adapter.
 - `bridge/analyze-visual-lipsync.py` — optional face/lower-face motion signal
   for refining audio-based lipsync candidates.
+- `bridge/analyze-keyframes-semantics.py` — optional local CLIP classifier for
+  turning keyframes into caller-defined content tags and confidence scores.
 - `bridge/transcript-to-srt.py` — converts WhisperX segments to UTF-8 SRT
   subtitles; Kdenlive title/subtitle placement is the next integration layer.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that

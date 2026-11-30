@@ -16,6 +16,9 @@ param(
     [double]$VisualSampleSeconds = 0.10,
     [double]$KeyframeIntervalSeconds = 2,
     [int]$KeyframeWidth = 384,
+    [string]$SemanticLabels = '',
+    [string]$SemanticModel = 'openai/clip-vit-base-patch32',
+    [string]$SemanticCache = 'D:\ai-toolkit\models\huggingface',
     [switch]$NormalizeMasterAudio,
     [double]$IntegratedLoudness = -16.0,
     [double]$TruePeak = -1.5,
@@ -39,6 +42,7 @@ $annotationMerger = Join-Path $PSScriptRoot 'apply-content-annotations.ps1'
 $keyframeExtractor = Join-Path $PSScriptRoot 'extract-keyframes.ps1'
 $audioNormalizer = Join-Path $PSScriptRoot 'normalize-audio-media.ps1'
 $visualLipsync = Join-Path $PSScriptRoot 'analyze-visual-lipsync.py'
+$semanticAnalyzer = Join-Path $PSScriptRoot 'analyze-keyframes-semantics.py'
 
 $analysisMaster = $MasterAudio
 $pythonPath = if ([IO.Path]::IsPathRooted($Python)) { $Python } else { Join-Path (Get-Location) $Python }
@@ -110,6 +114,36 @@ if ($ExtractKeyframes) {
     $keyframeStatus = 'ok'
 }
 
+$semanticStatus = 'skipped'
+$semanticManifests = [System.Collections.Generic.List[string]]::new()
+if ($SemanticLabels) {
+    if (-not $ExtractKeyframes) { throw 'SemanticLabels requires ExtractKeyframes.' }
+    if (-not (Test-Path -LiteralPath $pythonPath)) { throw "Python environment not found: $pythonPath" }
+    $semanticRoot = Join-Path $output 'semantic'
+    $manifestData = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
+    foreach ($frameManifest in $keyframeManifests) {
+        $frameData = Get-Content -Raw -LiteralPath $frameManifest | ConvertFrom-Json
+        $frameDirectory = if (@($frameData.keyframes).Count -gt 0) {
+            Split-Path -Parent $frameData.keyframes[0].file
+        } else {
+            Split-Path -Parent $frameManifest
+        }
+        $semanticManifest = Join-Path $semanticRoot (([IO.Path]::GetFileNameWithoutExtension($frameManifest)) + '.semantic.json')
+        & $pythonPath $semanticAnalyzer --frames-directory $frameDirectory --labels $SemanticLabels --output $semanticManifest --model $SemanticModel --cache-dir $SemanticCache --local-only | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Semantic keyframe analysis failed: $frameManifest" }
+        $semanticManifests.Add($semanticManifest)
+        $semanticData = Get-Content -Raw -LiteralPath $semanticManifest | ConvertFrom-Json
+        $take = @($manifestData.takes | Where-Object { $_.file -eq $frameData.video }) | Select-Object -First 1
+        if ($take -and $semanticData.status -eq 'ok') {
+            $take | Add-Member -NotePropertyName keyframes -NotePropertyValue @($semanticData.keyframes | ForEach-Object {
+                [pscustomobject]@{ file = $_.image; time_seconds = 0; content = $_.content }
+            }) -Force
+        }
+    }
+    $manifestData | ConvertTo-Json -Depth 14 | Set-Content -LiteralPath $manifest -Encoding UTF8
+    $semanticStatus = 'ok'
+}
+
 $transcriptStatus = 'skipped'
 if ($TranscribeMaster) {
     if (-not (Test-Path -LiteralPath $pythonPath)) { throw "Python environment not found: $pythonPath" }
@@ -139,6 +173,8 @@ $planData = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
     keyframes_status = $keyframeStatus
     visual_lipsync = @($visualManifests)
     visual_lipsync_status = $visualStatus
+    semantic = @($semanticManifests)
+    semantic_status = $semanticStatus
     plan = $plan
     summary = $planData.summary
     takes = $manifestData.summary

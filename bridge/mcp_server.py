@@ -130,6 +130,9 @@ def _run_pipeline(
     extract_keyframes: bool,
     include_visual_lipsync: bool,
     visual_sample_seconds: float,
+    semantic_labels: str | None,
+    semantic_model: str,
+    semantic_cache: str,
     normalize_master_audio: bool,
     integrated_loudness: float,
     true_peak: float,
@@ -155,6 +158,8 @@ def _run_pipeline(
         args.append("-ExtractKeyframes")
     if include_visual_lipsync:
         args.extend(["-IncludeVisualLipsync", "-VisualSampleSeconds", str(visual_sample_seconds)])
+    if semantic_labels:
+        args.extend(["-SemanticLabels", semantic_labels, "-SemanticModel", semantic_model, "-SemanticCache", semantic_cache])
     if normalize_master_audio:
         args.extend(["-NormalizeMasterAudio", "-IntegratedLoudness", str(integrated_loudness), "-TruePeak", str(true_peak), "-LoudnessRange", str(loudness_range)])
     if transcribe_master:
@@ -581,6 +586,9 @@ def build_extended_server():
         extract_keyframes: bool = False,
         include_visual_lipsync: bool = False,
         visual_sample_seconds: float = 0.10,
+        semantic_labels: str | None = None,
+        semantic_model: str = "openai/clip-vit-base-patch32",
+        semantic_cache: str = r"D:\ai-toolkit\models\huggingface",
         normalize_master_audio: bool = False,
         integrated_loudness: float = -16.0,
         true_peak: float = -1.5,
@@ -592,7 +600,7 @@ def build_extended_server():
     ) -> dict[str, Any]:
         return _run_pipeline(
             master_audio, takes_folder, scenario, output_directory, fps,
-            include_scenes, annotations, extract_keyframes, include_visual_lipsync, visual_sample_seconds, normalize_master_audio, integrated_loudness, true_peak, loudness_range, transcribe_master, language, model, model_cache,
+            include_scenes, annotations, extract_keyframes, include_visual_lipsync, visual_sample_seconds, semantic_labels, semantic_model, semantic_cache, normalize_master_audio, integrated_loudness, true_peak, loudness_range, transcribe_master, language, model, model_cache,
         )
 
     @server.tool(
@@ -619,6 +627,9 @@ def build_extended_server():
         extract_keyframes: bool = False,
         include_visual_lipsync: bool = False,
         visual_sample_seconds: float = 0.10,
+        semantic_labels: str | None = None,
+        semantic_model: str = "openai/clip-vit-base-patch32",
+        semantic_cache: str = r"D:\ai-toolkit\models\huggingface",
         normalize_master_audio: bool = False,
         integrated_loudness: float = -16.0,
         true_peak: float = -1.5,
@@ -631,7 +642,7 @@ def build_extended_server():
     ) -> dict[str, Any]:
         prepared = _run_pipeline(
             master_audio, takes_folder, scenario, output_directory, fps,
-            include_scenes, annotations, extract_keyframes, include_visual_lipsync, visual_sample_seconds, normalize_master_audio, integrated_loudness, true_peak, loudness_range, transcribe_master, language, model, model_cache,
+            include_scenes, annotations, extract_keyframes, include_visual_lipsync, visual_sample_seconds, semantic_labels, semantic_model, semantic_cache, normalize_master_audio, integrated_loudness, true_peak, loudness_range, transcribe_master, language, model, model_cache,
         )
         built = _build_project(
             prepared["plan"], project_destination, profile, overwrite, template,
