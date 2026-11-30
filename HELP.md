@@ -12,6 +12,7 @@
 | Generic track transition | Přidá MLT transition mezi dvě sequence tracks v určeném rozsahu | Funkční |
 | MCP transition extension | Registruje `add_track_transition` a `apply_track_transition_live` v lokálním MCP serveru | Ověřeno v aktivním Python prostředí |
 | Master Audio Sync | Najde posun audia take vůči hlavnímu audiu korelací PCM a vrátí JSON s offsetem a jistotou | První funkční vrstva |
+| Take Folder Analyzer | Projde celou složku takeů a vytvoří lipsync manifest seřazený podle shody | Funkční audio vrstva |
 
 ## Užitečné příkazy
 
@@ -73,6 +74,20 @@ korelační skóre a `confidence`. Tato první vrstva funguje tam, kde take obsa
 stejný nebo dostatečně podobný referenční zvuk jako master. Samotný obrazový
 lipsync podle pohybu rtů bude další vrstva; u videí bez referenčního audia nelze
 zvukový offset určit pouze waveformem.
+
+Pro celou složku takeů:
+
+```powershell
+.\bridge\analyze-take-folder.ps1 `
+  -MasterAudio audio\master.wav `
+  -TakesFolder video\takes `
+  -OutputJson analysis\lipsync-manifest.json `
+  -Recurse
+```
+
+Manifest rozlišuje `matched`, `low_confidence` a `unusable_audio`. Nízká korelace
+se nepoužije jako automaticky potvrzený lipsync; zůstane kandidátem pro vizuální
+analýzu nebo ruční kontrolu.
 
 MCP wrapper přidává dva nástroje:
 

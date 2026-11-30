@@ -23,6 +23,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   and adds transition plus live-refresh capabilities.
 - `bridge/match-master-audio.ps1` — finds the audio offset of a take against a
   master track and reports correlation/confidence as JSON.
+- `bridge/analyze-take-folder.ps1` — batch-analyzes a folder of takes and writes
+  a ranked lipsync manifest.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored
