@@ -8,7 +8,13 @@
         "actions": ["sings"]
       },
       "confidence": "high",
-      "notes": "Stable wide performance framing"
+      "notes": "Stable wide performance framing",
+      "keyframes": [
+        {
+          "time_seconds": 1.5,
+          "content": { "tags": ["dragon"], "subjects": ["dragon"] }
+        }
+      ]
     },
     {
       "name": "take_02.mp4",
@@ -18,7 +24,13 @@
         "actions": ["sings"]
       },
       "confidence": "high",
-      "notes": "Close-up suitable for chorus"
+      "notes": "Close-up suitable for chorus",
+      "keyframes": [
+        {
+          "time_seconds": 5.5,
+          "content": { "tags": ["dog"], "subjects": ["dog"] }
+        }
+      ]
     }
   ]
 }

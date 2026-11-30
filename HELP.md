@@ -165,6 +165,9 @@ Anotace se párují podle `file`, `path` nebo `name` a slučují pole `tags`,
 `subjects` a `actions`. Stejnou operaci poskytuje MCP nástroj
 `apply_content_annotations`.
 Referenční vstupní formát je v `examples\vision-annotations.json`.
+Anotace může obsahovat také pole `keyframes`; jejich `content` se při merge
+sloučí do obsahu takeu a zachová se tak informace o objektech, které se objeví
+jen v části záběru.
 
 MCP wrapper přidává dva nástroje:
 

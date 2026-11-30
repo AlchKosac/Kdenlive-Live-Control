@@ -27,6 +27,14 @@ function Merge-Values([object[]]$left, [object[]]$right) {
     }
     return @($merged)
 }
+function Get-AnnotationValues($annotation, [string]$name) {
+    $values = [System.Collections.Generic.List[string]]::new()
+    foreach ($value in (Get-Values $annotation.content $name)) { $values.Add($value) }
+    foreach ($frame in @($annotation.keyframes)) {
+        foreach ($value in (Get-Values $frame.content $name)) { $values.Add($value) }
+    }
+    return @($values)
+}
 
 $index = @{}
 foreach ($item in (Get-AnnotationItems $annotationData)) {
@@ -47,9 +55,9 @@ foreach ($take in @($manifestData.takes)) {
     if ($null -eq $annotation) { $unmatched.Add([string]$take.name); continue }
     $existing = $take.content
     $mergedContent = [ordered]@{
-        tags = Merge-Values (Get-Values $existing 'tags') (Get-Values $annotation.content 'tags')
-        subjects = Merge-Values (Get-Values $existing 'subjects') (Get-Values $annotation.content 'subjects')
-        actions = Merge-Values (Get-Values $existing 'actions') (Get-Values $annotation.content 'actions')
+        tags = Merge-Values (Get-Values $existing 'tags') (Get-AnnotationValues $annotation 'tags')
+        subjects = Merge-Values (Get-Values $existing 'subjects') (Get-AnnotationValues $annotation 'subjects')
+        actions = Merge-Values (Get-Values $existing 'actions') (Get-AnnotationValues $annotation 'actions')
     }
     $take | Add-Member -MemberType NoteProperty -Name content -Value $mergedContent -Force
     if ($annotation.confidence) {
