@@ -184,6 +184,8 @@ MCP wrapper přidává dva nástroje:
   Kdenlive projekt; unresolved beat nevyplní náhodným klipem.
 - `list_capabilities` — vrátí nativní MLT filtry a přechody instalované v
   aktuálním Kdenlive, případně filtrované podle názvu.
+- `validate_edit_plan` — read-only kontrola plánu před buildem bez zápisu do
+  projektu.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek

@@ -204,6 +204,22 @@ def _list_capabilities(kind: str = "all", search: str | None = None) -> dict[str
     return data
 
 
+def _validate_plan_file(plan: str) -> dict[str, Any]:
+    plan_path = Path(plan).expanduser().resolve()
+    if not plan_path.is_file():
+        raise ProjectError("plan_missing", f"Edit plan does not exist: {plan_path}", "Pass an existing edit-plan.json.")
+    try:
+        data = json.loads(plan_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ProjectError("plan_invalid_json", "Edit plan is not valid JSON.", "Regenerate the plan before validating it.") from exc
+    validation = _validate_edit_plan(data)
+    master = Path(str(data.get("master_audio", ""))).expanduser()
+    if not master.is_file():
+        validation["valid"] = False
+        validation["errors"].append(f"Master audio does not exist: {master}")
+    return {"plan": str(plan_path), "status": "ok" if validation["valid"] else "invalid", **validation}
+
+
 def _build_project(
     plan_path: str,
     destination: str,
@@ -456,6 +472,14 @@ def build_extended_server():
         search: str | None = None,
     ) -> dict[str, Any]:
         return _list_capabilities(kind, search)
+
+    @server.tool(
+        name="validate_edit_plan",
+        title="Validate edit plan",
+        description="Diagnose an edit plan before building a Kdenlive project; does not write or modify the project.",
+    )
+    def validate_edit_plan(plan: str) -> dict[str, Any]:
+        return _validate_plan_file(plan)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",
