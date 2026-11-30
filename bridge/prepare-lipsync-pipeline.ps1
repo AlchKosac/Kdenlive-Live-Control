@@ -14,6 +14,10 @@ param(
     [switch]$ExtractKeyframes,
     [double]$KeyframeIntervalSeconds = 2,
     [int]$KeyframeWidth = 384,
+    [switch]$NormalizeMasterAudio,
+    [double]$IntegratedLoudness = -16.0,
+    [double]$TruePeak = -1.5,
+    [double]$LoudnessRange = 11.0,
     [switch]$TranscribeMaster,
     [string]$Python = '.lipsync-venv\Scripts\python.exe',
     [string]$Model = 'tiny',
@@ -31,8 +35,21 @@ $analyzer = Join-Path $PSScriptRoot 'analyze-take-folder.ps1'
 $planner = Join-Path $PSScriptRoot 'plan-edit-from-scenario.ps1'
 $annotationMerger = Join-Path $PSScriptRoot 'apply-content-annotations.ps1'
 $keyframeExtractor = Join-Path $PSScriptRoot 'extract-keyframes.ps1'
+$audioNormalizer = Join-Path $PSScriptRoot 'normalize-audio-media.ps1'
 
-$analyzeArgs = @('-MasterAudio', $MasterAudio, '-TakesFolder', $TakesFolder, '-OutputJson', $manifest,
+$analysisMaster = $MasterAudio
+$normalizationStatus = 'skipped'
+$normalizedMaster = $null
+if ($NormalizeMasterAudio) {
+    $normalizedMaster = Join-Path $output ('master-normalized' + [IO.Path]::GetExtension($MasterAudio))
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $audioNormalizer -InputMedia $MasterAudio -OutputMedia $normalizedMaster `
+        -IntegratedLoudness $IntegratedLoudness -TruePeak $TruePeak -LoudnessRange $LoudnessRange | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Master-audio normalization failed.' }
+    $analysisMaster = $normalizedMaster
+    $normalizationStatus = 'ok'
+}
+
+$analyzeArgs = @('-MasterAudio', $analysisMaster, '-TakesFolder', $TakesFolder, '-OutputJson', $manifest,
     '-WindowSeconds', $WindowSeconds, '-SearchStepSeconds', $SearchStepSeconds, '-SceneThreshold', $SceneThreshold)
 if ($Recurse) { $analyzeArgs += '-Recurse' }
 if ($IncludeScenes) { $analyzeArgs += '-IncludeScenes' }
@@ -72,7 +89,7 @@ if ($TranscribeMaster) {
     $pythonPath = if ([IO.Path]::IsPathRooted($Python)) { $Python } else { Join-Path (Get-Location) $Python }
     if (-not (Test-Path -LiteralPath $pythonPath)) { throw "Python environment not found: $pythonPath" }
     $transcribeScript = Join-Path $PSScriptRoot 'transcribe-master-audio.py'
-    & $pythonPath $transcribeScript $MasterAudio '--output-json' $transcript `
+    & $pythonPath $transcribeScript $analysisMaster '--output-json' $transcript `
         '--model' $Model '--language' $Language '--device' 'cpu' '--compute-type' 'int8' '--cache-dir' $ModelCache | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Master-audio transcription failed.' }
     $transcriptStatus = 'ok'
@@ -89,6 +106,8 @@ $planData = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
     manifest = $manifest
     transcript = if ($TranscribeMaster) { $transcript } else { $null }
     transcript_status = $transcriptStatus
+    normalized_master = $normalizedMaster
+    normalization_status = $normalizationStatus
     annotations = if ($Annotations) { $manifest } else { $null }
     annotations_status = $annotationsStatus
     keyframes = @($keyframeManifests)

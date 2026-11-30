@@ -266,6 +266,9 @@ Výstup obsahuje `lipsync-manifest.json`, případný `transcript.json` a
 zůstává oddělené, aby šel plán nejprve zkontrolovat.
 Při `-ExtractKeyframes` přibude také složka `keyframes` s JSON manifestem pro
 každý take.
+Parametrem `-NormalizeMasterAudio` lze před matchingem a WhisperX vytvořit
+normalizovaný master; cíle se nastavují přes `-IntegratedLoudness`, `-TruePeak`
+a `-LoudnessRange`.
 
 WhisperX transcript lze převést na titulkový soubor:
 
