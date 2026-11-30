@@ -22,6 +22,7 @@ from mcp_kdenlive.server import build_server
 ROOT = Path(__file__).resolve().parent.parent
 TRANSITION = ROOT / "bridge" / "add-track-transition.ps1"
 PLAN = ROOT / "bridge" / "plan-edit-from-scenario.ps1"
+ANNOTATIONS = ROOT / "bridge" / "apply-content-annotations.ps1"
 
 
 def _run_transition(
@@ -86,6 +87,27 @@ def _run_plan(manifest: str, scenario: str, destination: str, fps: int) -> dict[
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
         raise ProjectError("plan_invalid_output", "Edit planner returned invalid JSON.", "Inspect the planner output.") from exc
+
+
+def _apply_content_annotations(manifest: str, annotations: str, destination: str) -> dict[str, Any]:
+    manifest_path = Path(manifest).expanduser().resolve()
+    annotations_path = Path(annotations).expanduser().resolve()
+    target = Path(destination).expanduser().resolve()
+    if not manifest_path.is_file() or not annotations_path.is_file():
+        raise ProjectError("invalid_annotation_input", "Manifest or annotation file does not exist.", "Pass existing JSON files.")
+    args = [
+        "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ANNOTATIONS),
+        "-Manifest", str(manifest_path), "-Annotations", str(annotations_path),
+        "-OutputJson", str(target),
+    ]
+    result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("content_annotations_failed", detail or "Content annotation merge failed.", "Inspect the annotation and manifest JSON.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("content_annotations_invalid_output", "Content annotation merge returned invalid JSON.", "Inspect the helper output.") from exc
 
 
 def _build_project(
@@ -241,6 +263,21 @@ def build_extended_server():
         fps: int = 24,
     ) -> dict[str, Any]:
         return _run_plan(manifest, scenario, destination, fps)
+
+    @server.tool(
+        name="apply_content_annotations",
+        title="Apply content annotations",
+        description=(
+            "Merge vision/content annotations into a lipsync manifest by take path or name. "
+            "The resulting tags, subjects and actions are consumed by plan_edit_from_scenario."
+        ),
+    )
+    def apply_content_annotations(
+        manifest: str,
+        annotations: str,
+        destination: str,
+    ) -> dict[str, Any]:
+        return _apply_content_annotations(manifest, annotations, destination)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",

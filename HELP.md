@@ -138,6 +138,19 @@ Keyframe manifest je záměrně oddělený od edit plánu: nejprve lze popsat ob
 záběrů (postavy, akce, nálada, směr pohybu) a teprve potom tyto popisy použít při
 výběru podle scénáře.
 
+Vision anotace lze do lipsync manifestu připojit deterministickým merge krokem:
+
+```powershell
+.\bridge\apply-content-annotations.ps1 `
+  -Manifest analysis\lipsync-manifest.json `
+  -Annotations analysis\vision-annotations.json `
+  -OutputJson analysis\lipsync-manifest-content.json
+```
+
+Anotace se párují podle `file`, `path` nebo `name` a slučují pole `tags`,
+`subjects` a `actions`. Stejnou operaci poskytuje MCP nástroj
+`apply_content_annotations`.
+
 MCP wrapper přidává dva nástroje:
 
 - `add_track_transition` — zapíše přechod do nové projektové kopie.
@@ -145,6 +158,8 @@ MCP wrapper přidává dva nástroje:
   jediné viditelné instanci Kdenlive.
 - `plan_edit_from_scenario` — vytvoří `edit-plan.json` z manifestu a scénářových
   beatů a vrátí nevyřešené beaty místo náhodných výběrů.
+- `apply_content_annotations` — připojí externí vision metadata k takeům podle
+  cesty nebo názvu souboru.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek
