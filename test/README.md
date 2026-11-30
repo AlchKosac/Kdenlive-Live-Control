@@ -12,3 +12,12 @@ Run the bridge smoke test from the repository root:
 
 It checks the installed Kdenlive/MLT/ffprobe tools, render backend diagnostics,
 script registration and required repository files without modifying a project.
+
+Run the end-to-end render check separately:
+
+```powershell
+.\test\run-render-smoke-test.ps1
+```
+
+It renders a checked-in fixture through MLT, validates video/audio streams and
+duration with ffprobe, and removes its temporary output afterward.
