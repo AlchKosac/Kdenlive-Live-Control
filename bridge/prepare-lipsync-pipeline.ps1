@@ -10,6 +10,7 @@ param(
     [switch]$Recurse,
     [switch]$IncludeScenes,
     [double]$SceneThreshold = 0.35,
+    [string]$Annotations = '',
     [switch]$TranscribeMaster,
     [string]$Python = '.lipsync-venv\Scripts\python.exe',
     [string]$Model = 'tiny',
@@ -25,6 +26,7 @@ $transcript = Join-Path $output 'transcript.json'
 $plan = Join-Path $output 'edit-plan.json'
 $analyzer = Join-Path $PSScriptRoot 'analyze-take-folder.ps1'
 $planner = Join-Path $PSScriptRoot 'plan-edit-from-scenario.ps1'
+$annotationMerger = Join-Path $PSScriptRoot 'apply-content-annotations.ps1'
 
 $analyzeArgs = @('-MasterAudio', $MasterAudio, '-TakesFolder', $TakesFolder, '-OutputJson', $manifest,
     '-WindowSeconds', $WindowSeconds, '-SearchStepSeconds', $SearchStepSeconds, '-SceneThreshold', $SceneThreshold)
@@ -32,6 +34,15 @@ if ($Recurse) { $analyzeArgs += '-Recurse' }
 if ($IncludeScenes) { $analyzeArgs += '-IncludeScenes' }
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $analyzer @analyzeArgs | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Take-folder analysis failed.' }
+
+$annotationsStatus = 'skipped'
+if ($Annotations) {
+    $enrichedManifest = Join-Path $output 'lipsync-manifest-content.json'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $annotationMerger -Manifest $manifest -Annotations $Annotations -OutputJson $enrichedManifest | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Content annotation merge failed.' }
+    $manifest = $enrichedManifest
+    $annotationsStatus = 'ok'
+}
 
 $transcriptStatus = 'skipped'
 if ($TranscribeMaster) {
@@ -55,6 +66,8 @@ $planData = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
     manifest = $manifest
     transcript = if ($TranscribeMaster) { $transcript } else { $null }
     transcript_status = $transcriptStatus
+    annotations = if ($Annotations) { $manifest } else { $null }
+    annotations_status = $annotationsStatus
     plan = $plan
     summary = $planData.summary
     takes = $manifestData.summary
