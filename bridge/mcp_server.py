@@ -151,6 +151,32 @@ def _run_pipeline(
         raise ProjectError("pipeline_invalid_output", "Lipsync pipeline returned invalid JSON.", "Inspect the PowerShell helper output.") from exc
 
 
+def _validate_edit_plan(data: dict[str, Any]) -> dict[str, Any]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    fps = float(data.get("fps", 0) or 0)
+    if fps <= 0:
+        errors.append("Plan FPS must be positive.")
+    planned = [beat for beat in data.get("beats", []) if beat.get("status") == "planned"]
+    intervals: list[tuple[int, int, str]] = []
+    for index, beat in enumerate(planned):
+        label = str(beat.get("id") or beat.get("take_name") or index)
+        media = Path(str(beat.get("file", ""))).expanduser()
+        if not media.is_file():
+            errors.append(f"Beat {label} media does not exist: {media}")
+        start = int(beat.get("start_frame", -1))
+        end = int(beat.get("end_frame", -1))
+        if start < 0 or end <= start:
+            errors.append(f"Beat {label} has invalid timeline range {start}:{end}.")
+        intervals.append((start, end, label))
+        if float(beat.get("take_fps", 0) or 0) <= 0:
+            warnings.append(f"Beat {label} has no positive source FPS; project FPS conversion may be approximate.")
+    for previous, current in zip(sorted(intervals), sorted(intervals)[1:]):
+        if current[0] < previous[1]:
+            errors.append(f"Beats {previous[2]} and {current[2]} overlap on the timeline.")
+    return {"valid": not errors, "errors": errors, "warnings": warnings}
+
+
 def _build_project(
     plan_path: str,
     destination: str,
@@ -167,6 +193,9 @@ def _build_project(
     if target.exists() and not overwrite:
         raise ProjectError("destination_exists", f"Destination already exists: {target}", "Set overwrite=true or choose another destination.")
     data = json.loads(plan_file.read_text(encoding="utf-8"))
+    validation = _validate_edit_plan(data)
+    if not validation["valid"]:
+        raise ProjectError("invalid_edit_plan", "Edit plan validation failed: " + " | ".join(validation["errors"]), "Fix the plan before building the project.")
     master = Path(data["master_audio"]).expanduser().resolve()
     planned = [beat for beat in data.get("beats", []) if beat.get("status") == "planned"]
     if not master.is_file():
@@ -233,6 +262,7 @@ def _build_project(
             "inserted": inserted,
             "unresolved_beats": [beat.get("id") for beat in data.get("beats", []) if beat.get("status") == "unresolved"],
             "mix_duration": mix_duration,
+        "validation": validation,
             "warnings": warnings,
             "saved_sha256": saved.sha256,
         }
