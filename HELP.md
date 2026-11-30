@@ -9,6 +9,7 @@
 | Video Match | Hledá nejbližší návazný snímek pomocí FFmpeg SSIM | Funkční |
 | Adaptive Brightness Match | Porovnává luma a doporučí/aplikuje korekci jasu | Funkční |
 | MLT capability catalog | Zjišťuje nativní filtry a přechody instalovaného MLT | Základ hotový |
+| Generic track transition | Přidá MLT transition mezi dvě sequence tracks v určeném rozsahu | Funkční |
 
 ## Užitečné příkazy
 
@@ -41,6 +42,20 @@ Export katalogu do JSON:
 .\bridge\list-mlt-capabilities.ps1 -Json test\2\mlt-capabilities.json
 ```
 
+Přidat přechod mezi tracky do bezpečné kopie projektu:
+
+```powershell
+.\bridge\add-track-transition.ps1 `
+  -Project test\2\youtube_short_24fps_match_brightness.kdenlive `
+  -Service luma -ATrack 1 -BTrack 2 -InFrame 237 -OutFrame 250
+```
+
+`add-track-transition.ps1` ve výchozím režimu vytvoří nový soubor
+`.transition-<service>.kdenlive`. `-InPlace` použij jen vědomě, ideálně po zavření
+projektu nebo kontrole revize, protože současný bridge je souborový a Kdenlive může
+mít neuložené změny v paměti. Název `-Service` musí být nativní MLT service; ověř ho
+přes `list-mlt-capabilities.ps1`.
+
 ## Jak probíhá editace
 
 1. MCP provede bezpečnou změnu v kopii `.kdenlive` souboru.
@@ -52,6 +67,6 @@ Neuložené změny v Kdenlive je nutné před reloadem uložit nebo vědomě zah
 ## Další plán
 
 1. Převést MLT capability catalog do MCP nástroje `list_capabilities`.
-2. Přidat obecné přechody mezi V1/V2, nejen same-track mix.
+2. Zabalit obecný track transition helper přímo do MCP capability.
 3. Zachovat jeden kanonický projekt a historii změn.
 4. Prověřit skutečné live napojení; stock Kdenlive zatím neposkytuje spolehlivé veřejné API pro zápis živé timeline.

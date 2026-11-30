@@ -17,6 +17,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   and correction recommendation for matched clips.
 - `bridge/list-mlt-capabilities.ps1` — discovers installed MLT filters and
   transitions.
+- `bridge/add-track-transition.ps1` — safely adds a generic MLT transition
+  between two sequence tracks over a frame range.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored
