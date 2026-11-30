@@ -210,6 +210,9 @@ MCP wrapper přidává vlastní nástroje:
   `speed=0.5` zpomalí video na polovinu, `speed=2.0` ho zrychlí dvojnásobně.
 - `create_logo_overlay_media` — vyrenderuje logo přes video s pozicí `x/y`,
   velikostí a průhledností; výsledný klip lze vložit do projektu.
+- Pro nativní samostatný overlay track použij upstream nástroje
+  `add_media_to_bin`, `add_track(kind="video")` a `insert_clip`; obrázek tak
+  zůstane samostatným klipem v timeline a nemusí se vypálit do zdrojového videa.
 - `normalize_audio_media` — normalizuje finální nebo master audio na cílové
   LUFS, true peak a loudness range.
 - `get_project_history` — read-only vrátí poslední buildy projektu z jeho

@@ -68,6 +68,9 @@ and it does not replace a project file that Kdenlive has open in memory.
   with optional audio muting.
 - `create_logo_overlay_media` — renders an image/logo over video with explicit
   position, size and opacity.
+- For a native separate overlay track, use upstream `add_media_to_bin`,
+  `add_track(kind="video")` and `insert_clip`; this keeps the image as its own
+  timeline clip without baking it into the source video.
 - `normalize_audio_media` — renders media to a target integrated loudness,
   true peak and loudness range.
 - `get_project_history` — reads the latest bridge build entries from the
