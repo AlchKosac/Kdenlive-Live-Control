@@ -126,7 +126,9 @@ MCP wrapper přidává dva nástroje:
 - `plan_edit_from_scenario` — vytvoří `edit-plan.json` z manifestu a scénářových
   beatů a vrátí nevyřešené beaty místo náhodných výběrů.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
-  Kdenlive projektu; master audio zůstává na A1 a video jde na V1.
+  Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
+  `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek
+  rovnou otevře v jediné instanci Kdenlive.
 
 To stále není interní API Kdenlive: živé zobrazení se obnovuje standardní akcí Open,
 ale editace a refresh jsou nyní jedna MCP operace.
@@ -162,7 +164,9 @@ Následné vytvoření projektu probíhá přes MCP nástroj:
 build_kdenlive_project_from_plan(
   plan="G:\\Projects\\AI\\Kdenlive-Live-Control\\analysis\\edit-plan.json",
   destination="G:\\Projects\\AI\\Kdenlive-Live-Control\\analysis\\auto-edit.kdenlive",
-  profile="hdv_1080_25p"
+  profile="hdv_1080_25p",
+  mix_duration=6,
+  open_live=true
 )
 ```
 

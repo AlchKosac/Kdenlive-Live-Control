@@ -94,6 +94,8 @@ def _build_project(
     profile: str,
     overwrite: bool,
     template: str | None = None,
+    mix_duration: int = 0,
+    open_live: bool = False,
 ) -> dict[str, Any]:
     plan_file = Path(plan_path).expanduser().resolve()
     target = Path(destination).expanduser().resolve()
@@ -126,6 +128,7 @@ def _build_project(
         added = edits.add_media(edit, media_paths)
         bin_ids = {item.media: item.bin_id for item in added}
         inserted = []
+        warnings = []
         for beat in planned:
             media = str(Path(beat["file"]).expanduser().resolve())
             bin_id = bin_ids.get(media)
@@ -137,8 +140,17 @@ def _build_project(
             source_out = max(source_in, int(round(float(beat.get("source_out_seconds", 0)) * int(data.get("fps", 24)))) - 1)
             placement = timeline_edit.insert_clip(edit, bin_id, "V1", start, source_in, source_out, None)
             inserted.append({"id": beat.get("id"), "ref": placement.clips[0].ref, "start_frame": start, "end_frame": end, "file": media})
+        if mix_duration > 0:
+            for current, following in zip(inserted, inserted[1:]):
+                if current["end_frame"] != following["start_frame"]:
+                    warnings.append(f"Skipped mix after {current['id']}: clips are not adjacent.")
+                    continue
+                try:
+                    timeline_edit.add_mix(edit, current["ref"], edit.sha256, duration=mix_duration)
+                except ProjectError as exc:
+                    warnings.append(f"Skipped mix after {current['id']}: {exc}")
         saved = writer.save(edit, str(target), overwrite=overwrite)
-        return {
+        result = {
             "status": "ok",
             "project": str(target),
             "profile": profile,
@@ -146,8 +158,13 @@ def _build_project(
             "master_audio": str(master),
             "inserted": inserted,
             "unresolved_beats": [beat.get("id") for beat in data.get("beats", []) if beat.get("status") == "unresolved"],
+            "mix_duration": mix_duration,
+            "warnings": warnings,
             "saved_sha256": saved.sha256,
         }
+        if open_live:
+            result["live"] = live.open_project(str(target), os.environ.get("KDENLIVE_MCP_KDENLIVE", "kdenlive.exe"))
+        return result
     finally:
         if temporary.exists():
             temporary.unlink()
@@ -233,8 +250,10 @@ def build_extended_server():
         profile: str = "hdv_1080_25p",
         overwrite: bool = False,
         template: str | None = None,
+        mix_duration: int = 0,
+        open_live: bool = False,
     ) -> dict[str, Any]:
-        return _build_project(plan, destination, profile, overwrite, template)
+        return _build_project(plan, destination, profile, overwrite, template, mix_duration, open_live)
 
     return server
 
