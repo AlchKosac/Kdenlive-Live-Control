@@ -60,6 +60,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   environment.
 - `create_speed_adjusted_media` — renders a slow-motion or fast-motion copy
   with optional audio muting.
+- `create_logo_overlay_media` — renders an image/logo over video with explicit
+  position, size and opacity.
 - Upstream `list_effects`, `add_effect`, `update_effect` and `remove_effect`
   cover color correction, postprocessing, crop, transform and mask effects.
 - Upstream `add_title` supports text overlays with alignment or exact `x/y`

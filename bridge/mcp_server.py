@@ -28,6 +28,7 @@ PIPELINE = ROOT / "bridge" / "prepare-lipsync-pipeline.ps1"
 CAPABILITIES = ROOT / "bridge" / "list-mlt-capabilities.ps1"
 DIAGNOSE = ROOT / "bridge" / "diagnose-bridge.ps1"
 SPEED_MEDIA = ROOT / "bridge" / "create-speed-adjusted-media.ps1"
+LOGO_OVERLAY = ROOT / "bridge" / "create-logo-overlay-media.ps1"
 
 
 def _run_transition(
@@ -251,6 +252,21 @@ def _create_speed_media(input_video: str, output_video: str, speed: float, mute_
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
         raise ProjectError("speed_media_invalid_output", "Speed helper returned invalid JSON.", "Inspect the FFmpeg helper output.") from exc
+
+
+def _create_logo_overlay(input_video: str, logo: str, output_video: str, x: int, y: int, width: int, height: int, opacity: float) -> dict[str, Any]:
+    args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(LOGO_OVERLAY),
+            "-InputVideo", str(Path(input_video).expanduser().resolve()), "-Logo", str(Path(logo).expanduser().resolve()),
+            "-OutputVideo", str(Path(output_video).expanduser().resolve()), "-X", str(x), "-Y", str(y),
+            "-Width", str(width), "-Height", str(height), "-Opacity", str(opacity)]
+    result = subprocess.run(args, capture_output=True, text=True, timeout=900, check=False)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("logo_overlay_failed", detail or "Logo overlay creation failed.", "Check the input video, logo and FFmpeg installation.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("logo_overlay_invalid_output", "Logo overlay helper returned invalid JSON.", "Inspect the FFmpeg helper output.") from exc
 
 
 def _append_project_history(target: Path, plan_file: Path, result: dict[str, Any]) -> str:
@@ -560,6 +576,23 @@ def build_extended_server():
         mute_audio: bool = False,
     ) -> dict[str, Any]:
         return _create_speed_media(input_video, output_video, speed, mute_audio)
+
+    @server.tool(
+        name="create_logo_overlay_media",
+        title="Create logo overlay media",
+        description="Render a logo/image over video with explicit position, size and opacity.",
+    )
+    def create_logo_overlay_media(
+        input_video: str,
+        logo: str,
+        output_video: str,
+        x: int = 20,
+        y: int = 20,
+        width: int = 0,
+        height: int = 0,
+        opacity: float = 1.0,
+    ) -> dict[str, Any]:
+        return _create_logo_overlay(input_video, logo, output_video, x, y, width, height, opacity)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",
