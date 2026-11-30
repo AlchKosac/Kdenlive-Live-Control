@@ -5,6 +5,8 @@
       "start_seconds": 0.0,
       "end_seconds": 4.0,
       "preferred_files": ["take_01.mp4"],
+      "tags": ["performer", "wide"],
+      "actions": ["sings"],
       "description": "Opening performance shot"
     },
     {
@@ -12,6 +14,8 @@
       "start_seconds": 4.0,
       "end_seconds": 8.0,
       "preferred_files": ["take_02.mp4"],
+      "tags": ["performer", "closeup"],
+      "actions": ["sings"],
       "description": "Chorus close-up"
     }
   ]

@@ -178,6 +178,10 @@ Plán bezpečně označí beaty bez dostatečně jistého synchronizovaného tak
 `unresolved`; nevyplňuje je náhodným klipem. `preferred_files` je volitelná nápověda
 ze scénáře, později ji nahradí sémantické tagy z vision analyzátoru.
 
+Beat může obsahovat také `tags`, `subjects` a `actions`. Pokud má take v manifestu
+obsahové pole se stejnými hodnotami, planner přidá shodu do `content_matches` a
+upřednostní ho před časově podobným, ale obsahově nevhodným takeem.
+
 Následné vytvoření projektu probíhá přes MCP nástroj:
 
 ```text

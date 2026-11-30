@@ -19,19 +19,31 @@ if (-not $scenarioData.beats) { throw 'Scenario must contain a beats array.' }
 
 $takes = @($manifestData.takes | Where-Object { $_.status -eq 'matched' })
 $plans = [System.Collections.Generic.List[object]]::new()
+function Get-Values($object, [string]$name) {
+    if ($null -eq $object) { return @() }
+    $value = $object.$name
+    if ($null -eq $value) { return @() }
+    return @($value | ForEach-Object { ([string]$_).ToLowerInvariant() })
+}
 foreach ($beat in $scenarioData.beats) {
     if ($null -eq $beat.start_seconds -or $null -eq $beat.end_seconds) {
         throw "Beat '$($beat.id)' must define start_seconds and end_seconds."
     }
     $preferred = @($beat.preferred_files)
+    $wantedTags = @(Get-Values $beat 'tags') + @(Get-Values $beat 'subjects') + @(Get-Values $beat 'actions')
     $candidates = foreach ($take in $takes) {
         $delta = [math]::Abs([double]$take.master_start_seconds - [double]$beat.start_seconds)
         $preferredBonus = if ($preferred -contains $take.name -or $preferred -contains $take.file) { 2.0 } else { 0.0 }
         $confidenceBonus = switch ($take.confidence) { 'high' { 2.0 } 'medium' { 1.0 } default { 0.0 } }
+        $content = $take.content
+        $takeTags = @(Get-Values $content 'tags') + @(Get-Values $content 'subjects') + @(Get-Values $content 'actions')
+        $tagMatches = @($wantedTags | Where-Object { $takeTags -contains $_ } | Select-Object -Unique).Count
+        $contentScore = [double]$tagMatches * 1.5
         [pscustomobject]@{
             take = $take
-            score = $preferredBonus + $confidenceBonus - $delta
+            score = $preferredBonus + $confidenceBonus + $contentScore - $delta
             delta_seconds = $delta
+            content_matches = $tagMatches
         }
     }
     $best = $candidates | Sort-Object score -Descending | Select-Object -First 1
@@ -61,6 +73,7 @@ foreach ($beat in $scenarioData.beats) {
         sync_score = $best.take.correlation
         confidence = $best.take.confidence
         selection_score = [math]::Round($best.score, 4)
+        content_matches = $best.content_matches
         requested = $beat
     })
 }
