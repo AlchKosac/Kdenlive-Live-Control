@@ -255,8 +255,12 @@ WhisperX transcript lze převést na titulkový soubor:
 ```powershell
 & .\.lipsync-venv\Scripts\python.exe .\bridge\transcript-to-srt.py `
   analysis\run-01\transcript.json `
-  --output analysis\run-01\subtitles.srt
+  --output analysis\run-01\subtitles.srt `
+  --alignment 2 --position-x 960 --position-y 1000
 ```
+
+`alignment` používá ASS kotvy 1–9; `position-x/y` jsou souřadnice v pixelech
+projektu. Kdenlive upstream `import_subtitles` tyto ASS override tagy zachová.
 
 Plán bezpečně označí beaty bez dostatečně jistého synchronizovaného take jako
 `unresolved`; nevyplňuje je náhodným klipem. `preferred_files` je volitelná nápověda
