@@ -12,3 +12,18 @@ add_library(kdenlive_live_control STATIC
 )
 target_link_libraries(kdenlive_live_control PRIVATE Qt6::Core Qt6::Network)
 target_include_directories(kdenlive_live_control PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Optional host adapter. Kdenlive itself supplies the remaining targets and
+# libraries; standalone builds intentionally keep using the stock fallback.
+if(KDENLIVE_SOURCE_DIR)
+    add_library(kdenlive_live_control_host OBJECT
+        kdenlive_host_backend.cpp
+        kdenlive_host_backend.h
+    )
+    target_include_directories(kdenlive_live_control_host PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${KDENLIVE_SOURCE_DIR}/src
+        ${KDENLIVE_SOURCE_DIR}/src/timeline2/model
+    )
+    target_link_libraries(kdenlive_live_control_host PRIVATE Qt6::Core Qt6::Network)
+endif()

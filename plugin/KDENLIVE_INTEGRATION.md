@@ -1,34 +1,35 @@
 # Integrating the module into a Kdenlive build
 
-The repository module is intentionally independent of Kdenlive private headers.
-It can therefore be compiled as part of a Kdenlive fork without changing the
-wire protocol when Kdenlive internals move.
+The IPC server is independent of Kdenlive private headers. The optional host
+adapter is compiled against the Kdenlive source tree and is intentionally kept
+separate, so the stock/file-backed fallback remains buildable when internals
+move.
 
 ## Host integration
 
 1. Add `plugin/` to the Kdenlive build and link `kdenlive_live_control` with
    Qt 6 Core and Network.
-2. Create one `KdenliveLiveControl::Server` after the current document and its
-   `TimelineModel` are initialized. Generate a random token for that process
-   and a unique pipe name containing the Kdenlive PID.
-3. Implement the `Backend` callback on the Kdenlive GUI thread. Dispatch only
-   the allow-listed methods from `live_control_server.cpp`.
-4. Use Kdenlive's existing undoable `TimelineModel` requests for mutations:
-   insertion, move, resize, deletion, track insertion, timewarp and mix-side
-   resize. Return the resulting clip ids and a fresh timeline revision.
-5. Stop the server before the document is closed. Never keep a raw model pointer
-   after a document switch.
+2. Compile `kdenlive_host_backend.cpp` with the Kdenlive source include roots
+   and construct `makeKdenliveBackend(pCore)` after the document is ready.
+3. Create one `KdenliveLiveControl::Server` on the Kdenlive GUI thread. Generate
+   a random token per process and a unique pipe name containing the Kdenlive PID.
+4. The adapter binds `Core::currentDoc()`, `currentTimelineId()` and
+   `KdenliveDoc::getTimeline()` for each request, so it does not retain a stale
+   model pointer across document switches. Mutations use Kdenlive's existing
+   undoable `TimelineModel` requests.
+5. Stop the server before the document is closed.
 
 The server is not a dynamic plugin API for the stock binary. It is a small
 in-process component for a maintained Kdenlive fork, which is the safe way to
 reach the private timeline model without simulating UI input.
 
-## Minimum first milestone
+## Implemented first milestone
 
-Implement only `capabilities` and `get_timeline` first. Then add one mutation
-(`move_clip`) with undo/redo and revision checking. Once that round trip works,
-the existing `invoke_live_plugin` MCP tool can exercise the in-memory timeline;
-all other mutations can be added behind the same protocol.
+The host adapter implements `capabilities`, `get_timeline`, `move_clip`,
+`trim_clip` and `remove_clip`. Mutations require the revision returned by
+`get_timeline` and return a new revision after a successful undoable operation.
+Insertion, mix and effect operations remain delegated/unsupported until their
+host-side argument mapping is finalized.
 
 ## Build environment
 
@@ -36,6 +37,11 @@ The current Windows workstation has Kdenlive binaries and Visual Studio, but no
 Qt development headers, Qt CMake package, or Ninja. Building the host fork
 therefore requires a Kdenlive/Craft or Qt development environment in addition
 to this repository.
+
+The optional host target also needs the same MLT headers, generated Kdenlive
+configuration headers and dependency include paths as the Kdenlive build. A
+bare source checkout is not sufficient; pass its source path to CMake from the
+Kdenlive build configuration with `-DKDENLIVE_SOURCE_DIR=...`.
 
 For the isolated module, use:
 

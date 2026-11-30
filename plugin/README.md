@@ -7,9 +7,11 @@ point for writing the live `TimelineModel`.
 
 The server uses a Windows-friendly `QLocalServer`/`QLocalSocket` transport and
 one JSON request per line. Every request requires the per-instance auth token.
-The `Backend` callback is where a Kdenlive fork should bind the current document
-and `TimelineModel` on the GUI thread. The callback must use Kdenlive's existing
-undoable requests, then return the new revision/timeline snapshot.
+The `Backend` callback is where a Kdenlive fork binds the current document and
+`TimelineModel` on the GUI thread. `kdenlive_host_backend.cpp` contains the
+first real host adapter for the current Kdenlive source API: it exposes a
+timeline snapshot plus move, trim and remove operations through the normal
+undo-aware model requests.
 
 Initial protocol methods:
 
@@ -18,10 +20,10 @@ Initial protocol methods:
   `remove_clip`, `add_mix`, and `set_effect` are intentionally delegated to the
   host adapter so they can use Kdenlive's current API safely.
 
-The bridge remains file-backed when this library is not present. A future
-Kdenlive integration should start the server after the document/timeline model
-is initialized, stop it before shutdown, and generate a random token per
-process rather than storing a reusable credential in the project.
+The bridge remains file-backed when this library is not present. The host
+integration should start the server after the document/timeline model is
+initialized, stop it before shutdown, and generate a random token per process
+rather than storing a reusable credential in the project.
 
 On Windows, `bridge/live-plugin-request.ps1` is the named-pipe client used by
 the MCP wrapper. Set `KDENLIVE_MCP_LIVE_PIPE` and

@@ -81,7 +81,11 @@ QJsonObject Server::dispatch(const QJsonObject &request) const
     if (!m_backend) {
         return {{"id", id}, {"ok", false}, {"error", "backend_unavailable"}};
     }
-    return {{"id", id}, {"ok", true}, {"result", m_backend(method.toString(), request.value("params").toObject())}};
+    const auto result = m_backend(method.toString(), request.value("params").toObject());
+    if (result.value(QStringLiteral("success")).isBool() && !result.value(QStringLiteral("success")).toBool()) {
+        return {{"id", id}, {"ok", false}, {"error", result.value(QStringLiteral("error")).toString()}, {"result", result}};
+    }
+    return {{"id", id}, {"ok", true}, {"result", result}};
 }
 
 } // namespace KdenliveLiveControl
