@@ -44,6 +44,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   adapter; model weights stay outside Git.
 - `bridge/diagnose-bridge.ps1` — read-only readiness check for Kdenlive, MLT,
   FFmpeg, WhisperX and cached models.
+- `plugin/` — Qt 6 `QLocalServer` IPC skeleton for a custom Kdenlive build;
+  stock Kdenlive continues using the file-backed fallback.
 - `bridge/download-whisperx-model.py` — optional explicit model prefetch into
   the local Hugging Face cache; accepts `--cache-dir` for a separate disk.
 - `bridge/plan-edit-from-scenario.ps1` — converts a lipsync manifest and

@@ -1,0 +1,29 @@
+# Kdenlive in-memory live-control module
+
+This directory contains the first isolated C++ IPC component for a custom
+Kdenlive build. It is deliberately a small library rather than a fake stock
+Kdenlive plugin: current Kdenlive does not expose a supported dynamic plugin
+point for writing the live `TimelineModel`.
+
+The server uses a Windows-friendly `QLocalServer`/`QLocalSocket` transport and
+one JSON request per line. Every request requires the per-instance auth token.
+The `Backend` callback is where a Kdenlive fork should bind the current document
+and `TimelineModel` on the GUI thread. The callback must use Kdenlive's existing
+undoable requests, then return the new revision/timeline snapshot.
+
+Initial protocol methods:
+
+- `capabilities` — transport and protocol version;
+- backend methods such as `get_timeline`, `insert_clip`, `move_clip`, `trim_clip`,
+  `remove_clip`, `add_mix`, and `set_effect` are intentionally delegated to the
+  host adapter so they can use Kdenlive's current API safely.
+
+The bridge remains file-backed when this library is not present. A future
+Kdenlive integration should start the server after the document/timeline model
+is initialized, stop it before shutdown, and generate a random token per
+process rather than storing a reusable credential in the project.
+
+## Build
+
+This component requires Qt 6 Core and Network and is intended to be added to a
+Kdenlive source build. It is not loaded by the stock Windows Kdenlive binary.

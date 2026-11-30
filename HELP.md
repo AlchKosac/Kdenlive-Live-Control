@@ -342,3 +342,7 @@ pro zápis timeline v běžící instanci. Proto zůstává podporovaným a bezp
 řešením file-backed editace s následným refresh v jediné instanci Kdenlive.
 Přímé řízení by vyžadovalo vlastní patch/fork Kdenlive s exportovaným scripting
 API; to není součást stock instalace ani tohoto repozitáře.
+
+Pro tento směr je v `plugin/` připravený Qt 6 IPC skeleton. Používá
+`QLocalServer`/`QLocalSocket`, token na instanci a JSON řádky; vlastní Kdenlive
+fork do něj doplní backend napojený na GUI thread a `TimelineModel`.
