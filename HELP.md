@@ -309,9 +309,10 @@ build_kdenlive_project_from_plan(
 )
 ```
 
-U vlastních profilů (například vertikální 768×1376 / 24 fps) je zatím potřeba
-nejprve použít existující custom projekt jako šablonu; standardní profil se volí
-parametrem `profile`.
+Parametr `profile` má výchozí hodnotu `auto`: bridge podle prvního plánovaného
+videa zvolí nejbližší dostupný stock profil pro rozlišení, orientaci a FPS.
+Pro skutečně vlastní rozměry lze stále předat existující custom projekt přes
+`template`; výsledek vrací `profile_info` s metadaty a případnými odchylkami.
 
 ## Jak probíhá editace
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import uuid
@@ -337,6 +338,46 @@ def _get_project_history(project: str, max_entries: int = 50) -> dict[str, Any]:
     }
 
 
+def _resolve_profile(requested: str, planned: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
+    if requested.lower() != "auto":
+        return requested, {"requested": requested, "resolved": requested, "mode": "explicit", "warnings": []}
+    media = Path(str(planned[0].get("file", ""))).expanduser().resolve()
+    ffprobe = os.environ.get("KDENLIVE_MCP_FFPROBE") or shutil.which("ffprobe") or r"C:\Program Files\Kdenlive\bin\ffprobe.exe"
+    args = [str(ffprobe), "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate,field_order", "-of", "json", str(media)]
+    result = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
+    if result.returncode:
+        raise ProjectError("profile_probe_failed", f"Could not inspect the first video take: {media}", "Install ffprobe or pass an explicit profile/template.")
+    try:
+        stream = json.loads(result.stdout).get("streams", [])[0]
+        width = int(stream["width"])
+        height = int(stream["height"])
+        rate_text = str(stream.get("r_frame_rate", "24/1"))
+        numerator, denominator = rate_text.split("/", 1)
+        fps = float(numerator) / float(denominator)
+    except (IndexError, KeyError, ValueError, json.JSONDecodeError) as exc:
+        raise ProjectError("profile_probe_invalid", f"ffprobe returned incomplete video metadata for: {media}", "Pass an explicit profile/template.") from exc
+    candidates = {
+        (1920, 1080, 24): "atsc_1080p_24", (1920, 1080, 25): "atsc_1080p_25", (1920, 1080, 30): "atsc_1080p_30",
+        (1280, 720, 24): "atsc_720p_24", (1280, 720, 25): "atsc_720p_25", (1280, 720, 30): "atsc_720p_30",
+        (1080, 1920, 30): "vertical_hd_30", (1080, 1920, 60): "vertical_hd_60",
+        (1080, 1080, 30): "square_1080p_30", (1080, 1080, 60): "square_1080p_60",
+    }
+    rounded_fps = min((24, 25, 30, 60), key=lambda value: abs(value - fps))
+    resolved = candidates.get((width, height, rounded_fps))
+    warnings: list[str] = []
+    if not resolved:
+        if height > width:
+            resolved = "vertical_hd_30" if rounded_fps < 45 else "vertical_hd_60"
+        elif abs(width / max(height, 1) - 1.0) < 0.05:
+            resolved = "square_1080p_30" if rounded_fps < 45 else "square_1080p_60"
+        elif width >= 1920:
+            resolved = "atsc_1080p_30" if rounded_fps >= 28 else "atsc_1080p_25"
+        else:
+            resolved = "atsc_720p_30" if rounded_fps >= 28 else "atsc_720p_25"
+        warnings.append(f"No exact stock profile for {width}x{height} at {fps:.3f} fps; selected nearest profile {resolved}.")
+    return resolved, {"requested": requested, "resolved": resolved, "mode": "auto", "source_media": str(media), "width": width, "height": height, "fps": fps, "warnings": warnings}
+
+
 def _build_project(
     plan_path: str,
     destination: str,
@@ -362,6 +403,7 @@ def _build_project(
         raise ProjectError("master_audio_missing", f"Master audio does not exist: {master}", "Fix master_audio in the manifest/plan.")
     if not planned:
         raise ProjectError("empty_edit_plan", "The edit plan contains no planned beats.", "Resolve at least one beat before building a project.")
+    resolved_profile, profile_info = _resolve_profile(profile, planned)
 
     target.parent.mkdir(parents=True, exist_ok=True)
     template_path = Path(template).expanduser().resolve() if template else None
@@ -377,7 +419,7 @@ def _build_project(
             build_env.setdefault("KDENLIVE_MCP_FLATPAK", "off")
             if os.environ.get("KDENLIVE_MCP_MELT"):
                 build_env["KDENLIVE_MCP_MELT"] = os.environ["KDENLIVE_MCP_MELT"]
-            create.create_project(str(temporary), str(master), profile=profile, overwrite=True, env=build_env)
+            create.create_project(str(temporary), str(master), profile=resolved_profile, overwrite=True, env=build_env)
             edit = writer.open_for_edit(str(temporary))
             source_project = temporary
         plan_fps = float(data.get("fps", 24))
@@ -414,7 +456,8 @@ def _build_project(
         result = {
             "status": "ok",
             "project": str(target),
-            "profile": profile,
+            "profile": resolved_profile,
+            "profile_info": profile_info,
             "plan_fps": plan_fps,
             "project_fps": project_fps,
             "template": str(source_project) if template_path else None,
@@ -423,7 +466,7 @@ def _build_project(
             "unresolved_beats": [beat.get("id") for beat in data.get("beats", []) if beat.get("status") == "unresolved"],
             "mix_duration": mix_duration,
         "validation": validation,
-            "warnings": warnings,
+            "warnings": profile_info["warnings"] + warnings,
             "saved_sha256": saved.sha256,
         }
         result["history"] = _append_project_history(target, plan_file, result)
@@ -561,7 +604,7 @@ def build_extended_server():
         output_directory: str,
         project_destination: str,
         fps: int = 24,
-        profile: str = "hdv_1080_25p",
+        profile: str = "auto",
         mix_duration: int = 0,
         overwrite: bool = False,
         template: str | None = None,
@@ -684,7 +727,7 @@ def build_extended_server():
     def build_kdenlive_project_from_plan(
         plan: str,
         destination: str,
-        profile: str = "hdv_1080_25p",
+        profile: str = "auto",
         overwrite: bool = False,
         template: str | None = None,
         mix_duration: int = 0,
