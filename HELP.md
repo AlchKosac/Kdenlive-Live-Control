@@ -208,6 +208,8 @@ MCP wrapper přidává vlastní nástroje:
   modelů na D:.
 - `diagnose_live_control` — rozliší stock file-backed režim od volitelného
   custom scripting adapteru přes `KDENLIVE_MCP_LIVE_API`.
+- `invoke_live_plugin` — pošle povolenou timeline operaci přes named pipe do
+  vlastního Kdenlive buildu; bez pluginu vrátí jasnou konfigurační chybu.
 - `create_speed_adjusted_media` — vytvoří slowmotion nebo zrychlenou kopii;
   `speed=0.5` zpomalí video na polovinu, `speed=2.0` ho zrychlí dvojnásobně.
 - `create_logo_overlay_media` — vyrenderuje logo přes video s pozicí `x/y`,

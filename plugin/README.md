@@ -23,6 +23,10 @@ Kdenlive integration should start the server after the document/timeline model
 is initialized, stop it before shutdown, and generate a random token per
 process rather than storing a reusable credential in the project.
 
+On Windows, `bridge/live-plugin-request.ps1` is the named-pipe client used by
+the MCP wrapper. Set `KDENLIVE_MCP_LIVE_PIPE` and
+`KDENLIVE_MCP_LIVE_TOKEN` only for a running custom Kdenlive build.
+
 ## Build
 
 This component requires Qt 6 Core and Network and is intended to be added to a

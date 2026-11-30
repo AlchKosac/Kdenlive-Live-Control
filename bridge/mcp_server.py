@@ -704,6 +704,25 @@ def build_extended_server():
         return _diagnose_live_control()
 
     @server.tool(
+        name="invoke_live_plugin",
+        title="Invoke live Kdenlive plugin",
+        description="Send a revision-safe JSON timeline operation to the optional in-memory Kdenlive plugin; stock installs return a clear configuration error.",
+    )
+    def invoke_live_plugin(
+        method: str,
+        params: dict[str, object],
+        pipe_name: str | None = None,
+        token: str | None = None,
+        timeout_ms: int = 3000,
+    ) -> dict[str, object]:
+        return live.invoke_plugin(
+            method, params,
+            pipe_name or os.environ.get("KDENLIVE_MCP_LIVE_PIPE", ""),
+            token or os.environ.get("KDENLIVE_MCP_LIVE_TOKEN", ""),
+            timeout_ms,
+        )
+
+    @server.tool(
         name="create_speed_adjusted_media",
         title="Create speed-adjusted media",
         description="Create a rendered slow-motion or fast-motion media copy with optional audio muting.",
