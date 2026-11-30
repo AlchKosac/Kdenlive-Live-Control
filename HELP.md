@@ -203,6 +203,21 @@ Z audio manifestu lze vytvořit první edit plan podle scénářových beatů:
   -Fps 24
 ```
 
+Celou přípravu lze spustit jedním příkazem:
+
+```powershell
+.\bridge\prepare-lipsync-pipeline.ps1 `
+  -MasterAudio video\master.wav `
+  -TakesFolder video\takes `
+  -Scenario examples\lipsync-scenario.json `
+  -OutputDirectory analysis\run-01 `
+  -IncludeScenes -TranscribeMaster -Language cs
+```
+
+Výstup obsahuje `lipsync-manifest.json`, případný `transcript.json` a
+`edit-plan.json`. Samotné vytvoření Kdenlive projektu z plánu zůstává oddělené,
+aby šel plán nejprve zkontrolovat.
+
 Plán bezpečně označí beaty bez dostatečně jistého synchronizovaného take jako
 `unresolved`; nevyplňuje je náhodným klipem. `preferred_files` je volitelná nápověda
 ze scénáře, později ji nahradí sémantické tagy z vision analyzátoru.

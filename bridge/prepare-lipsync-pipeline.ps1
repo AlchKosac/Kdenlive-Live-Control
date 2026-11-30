@@ -1,0 +1,61 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)] [string]$MasterAudio,
+    [Parameter(Mandatory = $true)] [string]$TakesFolder,
+    [Parameter(Mandatory = $true)] [string]$Scenario,
+    [Parameter(Mandatory = $true)] [string]$OutputDirectory,
+    [int]$Fps = 24,
+    [double]$WindowSeconds = 4,
+    [double]$SearchStepSeconds = 0.10,
+    [switch]$Recurse,
+    [switch]$IncludeScenes,
+    [double]$SceneThreshold = 0.35,
+    [switch]$TranscribeMaster,
+    [string]$Python = '.lipsync-venv\Scripts\python.exe',
+    [string]$Model = 'tiny',
+    [string]$Language = 'cs',
+    [string]$ModelCache = 'D:\ai-toolkit\models\huggingface'
+)
+
+$ErrorActionPreference = 'Stop'
+$output = [IO.Path]::GetFullPath($OutputDirectory)
+New-Item -ItemType Directory -Force -Path $output | Out-Null
+$manifest = Join-Path $output 'lipsync-manifest.json'
+$transcript = Join-Path $output 'transcript.json'
+$plan = Join-Path $output 'edit-plan.json'
+$analyzer = Join-Path $PSScriptRoot 'analyze-take-folder.ps1'
+$planner = Join-Path $PSScriptRoot 'plan-edit-from-scenario.ps1'
+
+$analyzeArgs = @('-MasterAudio', $MasterAudio, '-TakesFolder', $TakesFolder, '-OutputJson', $manifest,
+    '-WindowSeconds', $WindowSeconds, '-SearchStepSeconds', $SearchStepSeconds, '-SceneThreshold', $SceneThreshold)
+if ($Recurse) { $analyzeArgs += '-Recurse' }
+if ($IncludeScenes) { $analyzeArgs += '-IncludeScenes' }
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $analyzer @analyzeArgs | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Take-folder analysis failed.' }
+
+$transcriptStatus = 'skipped'
+if ($TranscribeMaster) {
+    $pythonPath = if ([IO.Path]::IsPathRooted($Python)) { $Python } else { Join-Path (Get-Location) $Python }
+    if (-not (Test-Path -LiteralPath $pythonPath)) { throw "Python environment not found: $pythonPath" }
+    $transcribeScript = Join-Path $PSScriptRoot 'transcribe-master-audio.py'
+    & $pythonPath $transcribeScript $MasterAudio '--output-json' $transcript `
+        '--model' $Model '--language' $Language '--device' 'cpu' '--compute-type' 'int8' '--cache-dir' $ModelCache | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Master-audio transcription failed.' }
+    $transcriptStatus = 'ok'
+}
+
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $planner -Manifest $manifest -Scenario $Scenario -OutputJson $plan -Fps $Fps | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Scenario planning failed.' }
+
+$manifestData = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
+$planData = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
+[pscustomobject]@{
+    status = 'ok'
+    output_directory = $output
+    manifest = $manifest
+    transcript = if ($TranscribeMaster) { $transcript } else { $null }
+    transcript_status = $transcriptStatus
+    plan = $plan
+    summary = $planData.summary
+    takes = $manifestData.summary
+} | ConvertTo-Json -Depth 8

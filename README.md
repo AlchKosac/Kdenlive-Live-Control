@@ -39,6 +39,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   the local Hugging Face cache; accepts `--cache-dir` for a separate disk.
 - `bridge/plan-edit-from-scenario.ps1` — converts a lipsync manifest and
   scenario beats into a reviewable `edit-plan.json`.
+- `bridge/prepare-lipsync-pipeline.ps1` — runs take analysis, optional
+  WhisperX transcription and scenario planning as one reproducible command.
 - `apply_content_annotations` — MCP capability for attaching external vision
   metadata to takes before planning.
 - `build_kdenlive_project_from_plan` — MCP capability that turns an edit plan
