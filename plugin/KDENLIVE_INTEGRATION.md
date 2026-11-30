@@ -46,3 +46,6 @@ For the isolated module, use:
 
 The bootstrap stores Qt on `D:` and the build uses the installed Visual Studio
 generator; no compiler or SDK files are written into the Git repository.
+
+The isolated module was verified on this workstation with Qt 6.8.3 and MSVC
+19.44; the Release build produced `kdenlive_live_control.lib`.
