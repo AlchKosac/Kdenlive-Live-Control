@@ -1,11 +1,17 @@
 {
   "schema": 1,
   "version": "26.08.3",
-  "enabled": false,
+  "enabled": true,
   "runtime_executable": "runtime/bin/kdenlive.exe",
   "base_sha256": "",
   "capabilities": [
+    "in-memory-host",
+    "qlocal-json",
+    "timeline-read",
+    "timeline-move",
+    "timeline-trim",
+    "timeline-delete",
     "file-backed-fallback"
   ],
-  "notes": "Template for installed Kdenlive 26.08.3. Enable only after placing a validated side-by-side runtime in this version directory. The stock installation is never modified."
+  "notes": "Validated side-by-side Kdenlive 26.08.3 runtime with the in-memory live-control adapter. The runtime is kept on D: and exposed here through a junction; the stock installation is never modified."
 }

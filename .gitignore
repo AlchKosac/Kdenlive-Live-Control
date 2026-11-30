@@ -16,6 +16,7 @@ test/**/*.gray
 test/**/lipsync-manifest.json
 test/**/transcript.json
 bridge/.kdenlive-match-*/
+container/versions/*/runtime/
 
 # Python and Windows noise
 __pycache__/

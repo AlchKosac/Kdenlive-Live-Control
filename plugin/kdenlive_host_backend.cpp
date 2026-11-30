@@ -6,7 +6,7 @@
 
 #include "core.h"
 #include "doc/kdenlivedoc.h"
-#include "timeline2/model/timelinemodel.hpp"
+#include "timeline2/model/timelineitemmodel.hpp"
 
 namespace KdenliveLiveControl {
 namespace {
