@@ -272,6 +272,8 @@ Výstup obsahuje `lipsync-manifest.json`, případný `transcript.json` a
 zůstává oddělené, aby šel plán nejprve zkontrolovat.
 Při `-ExtractKeyframes` přibude také složka `keyframes` s JSON manifestem pro
 každý take.
+Při `-IncludeVisualLipsync` přibude složka `visual-lipsync`; každý take dostane
+časované vzorky pohybu dolní části obličeje jako korekční signál k audio/WhisperX.
 Parametrem `-NormalizeMasterAudio` lze před matchingem a WhisperX vytvořit
 normalizovaný master; cíle se nastavují přes `-IntegratedLoudness`, `-TruePeak`
 a `-LoudnessRange`.

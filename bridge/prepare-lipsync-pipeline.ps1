@@ -12,6 +12,8 @@ param(
     [double]$SceneThreshold = 0.35,
     [string]$Annotations = '',
     [switch]$ExtractKeyframes,
+    [switch]$IncludeVisualLipsync,
+    [double]$VisualSampleSeconds = 0.10,
     [double]$KeyframeIntervalSeconds = 2,
     [int]$KeyframeWidth = 384,
     [switch]$NormalizeMasterAudio,
@@ -36,8 +38,10 @@ $planner = Join-Path $PSScriptRoot 'plan-edit-from-scenario.ps1'
 $annotationMerger = Join-Path $PSScriptRoot 'apply-content-annotations.ps1'
 $keyframeExtractor = Join-Path $PSScriptRoot 'extract-keyframes.ps1'
 $audioNormalizer = Join-Path $PSScriptRoot 'normalize-audio-media.ps1'
+$visualLipsync = Join-Path $PSScriptRoot 'analyze-visual-lipsync.py'
 
 $analysisMaster = $MasterAudio
+$pythonPath = if ([IO.Path]::IsPathRooted($Python)) { $Python } else { Join-Path (Get-Location) $Python }
 $normalizationStatus = 'skipped'
 $normalizedMaster = $null
 if ($NormalizeMasterAudio) {
@@ -55,6 +59,28 @@ if ($Recurse) { $analyzeArgs += '-Recurse' }
 if ($IncludeScenes) { $analyzeArgs += '-IncludeScenes' }
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $analyzer @analyzeArgs | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Take-folder analysis failed.' }
+
+$visualStatus = 'skipped'
+$visualManifests = [System.Collections.Generic.List[string]]::new()
+if ($IncludeVisualLipsync) {
+    if (-not (Test-Path -LiteralPath $pythonPath)) { throw "Python environment not found: $pythonPath" }
+    $visualRoot = Join-Path $output 'visual-lipsync'
+    $mediaExtensions = @('.mp4', '.mov', '.mkv', '.webm')
+    $takeFiles = Get-ChildItem -LiteralPath $TakesFolder -File -Recurse:$Recurse |
+        Where-Object { $mediaExtensions -contains $_.Extension.ToLowerInvariant() }
+    $manifestData = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
+    foreach ($file in $takeFiles) {
+        $visualManifest = Join-Path $visualRoot ($file.BaseName + '.visual-lipsync.json')
+        & $pythonPath $visualLipsync --video $file.FullName --output $visualManifest --sample-seconds $VisualSampleSeconds | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Visual lipsync analysis failed: $($file.FullName)" }
+        $visualManifests.Add($visualManifest)
+        $visualData = Get-Content -Raw -LiteralPath $visualManifest | ConvertFrom-Json
+        $take = @($manifestData.takes | Where-Object { $_.file -eq $file.FullName }) | Select-Object -First 1
+        if ($take) { $take | Add-Member -NotePropertyName visual_lipsync -NotePropertyValue $visualData -Force }
+    }
+    $manifestData | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $manifest -Encoding UTF8
+    $visualStatus = 'ok'
+}
 
 $annotationsStatus = 'skipped'
 if ($Annotations) {
@@ -86,7 +112,6 @@ if ($ExtractKeyframes) {
 
 $transcriptStatus = 'skipped'
 if ($TranscribeMaster) {
-    $pythonPath = if ([IO.Path]::IsPathRooted($Python)) { $Python } else { Join-Path (Get-Location) $Python }
     if (-not (Test-Path -LiteralPath $pythonPath)) { throw "Python environment not found: $pythonPath" }
     $transcribeScript = Join-Path $PSScriptRoot 'transcribe-master-audio.py'
     & $pythonPath $transcribeScript $analysisMaster '--output-json' $transcript `
@@ -112,6 +137,8 @@ $planData = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
     annotations_status = $annotationsStatus
     keyframes = @($keyframeManifests)
     keyframes_status = $keyframeStatus
+    visual_lipsync = @($visualManifests)
+    visual_lipsync_status = $visualStatus
     plan = $plan
     summary = $planData.summary
     takes = $manifestData.summary

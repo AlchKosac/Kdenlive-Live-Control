@@ -52,6 +52,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   metadata to takes before planning.
 - `prepare_lipsync_pipeline` — MCP capability that runs the complete analysis
   pipeline and returns manifest, transcript and edit-plan paths.
+- `include_visual_lipsync=true` — adds timecoded face/mouth-motion evidence to
+  each take; it refines audio/WhisperX alignment and does not replace it.
 - `prepare_and_build_lipsync_project` — runs the same pipeline and creates the
   Kdenlive project when the plan contains sufficiently confident beats.
 - `list_capabilities` — MCP capability catalog for installed MLT filters and
