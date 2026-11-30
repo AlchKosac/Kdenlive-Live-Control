@@ -13,6 +13,7 @@ test/**/*.png
 test/**/*.framemd5
 test/**/*.gray
 test/**/lipsync-manifest.json
+test/**/transcript.json
 bridge/.kdenlive-match-*/
 
 # Python and Windows noise
@@ -24,6 +25,8 @@ env/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.lipsync-venv/
+.uv-cache/
 *.log
 Thumbs.db
 Desktop.ini

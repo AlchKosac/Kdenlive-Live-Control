@@ -90,6 +90,20 @@ Manifest rozlišuje `matched`, `low_confidence` a `unusable_audio`. Nízká kore
 se nepoužije jako automaticky potvrzený lipsync; zůstane kandidátem pro vizuální
 analýzu nebo ruční kontrolu.
 
+Transcript backend:
+
+```powershell
+.\bridge\setup-lipsync.ps1
+& .\.lipsync-venv\Scripts\python.exe .\bridge\transcribe-master-audio.py `
+  audio\master.wav `
+  --output-json analysis\master.transcript.json `
+  --model tiny --device cpu --compute-type int8
+```
+
+Setup používá Python 3.12 a CPU build PyTorch, protože WhisperX/onnxruntime zatím
+nemají kompatibilní wheels pro naše Python 3.15 MCP prostředí. Modelové váhy se
+stahují do uživatelské cache a nejsou součástí GitHubu.
+
 Do manifestu lze přidat také přirozené střihové body:
 
 ```powershell
