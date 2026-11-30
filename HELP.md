@@ -105,6 +105,16 @@ Transcript backend:
   --model tiny --device cpu --compute-type int8
 ```
 
+Model lze stáhnout předem (váhy se necommitují do GitHubu):
+
+```powershell
+.\bridge\setup-lipsync.ps1 -DownloadModel -Model tiny
+```
+
+Při offline použití lze místo názvu modelu předat lokální adresář přes
+`--model-path`. Pokud Hugging Face není dostupný, setup prostředí stále projde;
+selže pouze volitelný download krok.
+
 Setup používá Python 3.12 a CPU build PyTorch, protože WhisperX/onnxruntime zatím
 nemají kompatibilní wheels pro naše Python 3.15 MCP prostředí. Modelové váhy se
 stahují do uživatelské cache a nejsou součástí GitHubu.

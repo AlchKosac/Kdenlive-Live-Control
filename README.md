@@ -35,6 +35,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   word-alignment adapter.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that
   adapter; model weights stay outside Git.
+- `bridge/download-whisperx-model.py` — optional explicit model prefetch into
+  the local Hugging Face cache.
 - `bridge/plan-edit-from-scenario.ps1` — converts a lipsync manifest and
   scenario beats into a reviewable `edit-plan.json`.
 - `apply_content_annotations` — MCP capability for attaching external vision
