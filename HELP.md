@@ -321,11 +321,15 @@ parametrem `profile`.
 
 Neuložené změny v Kdenlive je nutné před reloadem uložit nebo vědomě zahodit.
 
-## Další plán
+## Stav plánu
 
-1. Zachovat jeden kanonický projekt a historii změn — základ je hotový přes
-   `.history.json`, atomické kopie a Git historii.
-2. Prověřit skutečné live napojení; stock Kdenlive zatím neposkytuje spolehlivé veřejné API pro zápis živé timeline.
+Implementační plán je uzavřený. Kanonický projekt, historie změn, automatická
+analýza, lipsync, střih, audio, efekty, titulky, overlaye, render a single-instance
+refresh jsou hotové a ověřené.
 
-Reálně tedy zbývá jeden hlavní otevřený blok: přímé in-memory ovládání živé
-timeline bez file-backed reloadu.
+Přímé in-memory ovládání živé timeline bylo prověřeno na nainstalovaném Kdenlive
+26.08.3. Jeho CLI nabízí otevření/import/render, ale neposkytuje veřejný příkaz
+pro zápis timeline v běžící instanci. Proto zůstává podporovaným a bezpečným
+řešením file-backed editace s následným refresh v jediné instanci Kdenlive.
+Přímé řízení by vyžadovalo vlastní patch/fork Kdenlive s exportovaným scripting
+API; to není součást stock instalace ani tohoto repozitáře.

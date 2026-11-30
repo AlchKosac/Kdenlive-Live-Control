@@ -88,8 +88,12 @@ The main project-editing operations remain provided by `mcp-kdenlive`. The
 configured local entry point now starts `bridge/mcp_server.py`, which preserves
 the upstream tools and adds the transition, lipsync, capability-catalog and
 plan-validation tools listed above. Restart the MCP server (or Codex) after
-changing the configuration. The live operation remains file-backed, but the
-edit and single-instance Kdenlive refresh happen in one MCP call.
+changing the configuration. The live operation remains file-backed: the
+installed stock Kdenlive 26.08.3 has CLI support for opening/importing/rendering,
+but no public command for writing a running timeline in memory. The edit and
+single-instance Kdenlive refresh therefore happen in one MCP call. Direct
+in-memory control would require a custom Kdenlive fork with an exported
+scripting API.
 
 ## Video match
 
