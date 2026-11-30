@@ -33,6 +33,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   lipsync manifest so scenario planning can score tags, subjects and actions.
 - `bridge/transcribe-master-audio.py` — optional WhisperX transcript and
   word-alignment adapter.
+- `bridge/transcript-to-srt.py` — converts WhisperX segments to UTF-8 SRT
+  subtitles; Kdenlive title/subtitle placement is the next integration layer.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that
   adapter; model weights stay outside Git.
 - `bridge/diagnose-bridge.ps1` — read-only readiness check for Kdenlive, MLT,
@@ -56,6 +58,9 @@ and it does not replace a project file that Kdenlive has open in memory.
   overlaps before a project build.
 - `diagnose_bridge` — read-only readiness check for the complete local bridge
   environment.
+- Upstream `list_render_presets`, `render_project` and `start_render` provide
+  final video export with selectable Kdenlive presets; `get_render_job` polls
+  asynchronous renders.
 - `build_kdenlive_project_from_plan` — MCP capability that turns an edit plan
   into a real Kdenlive project with master audio on A1 and takes on V1; it can
   add adjacent mixes and refresh the visible Kdenlive instance.

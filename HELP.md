@@ -125,6 +125,14 @@ Celé prostředí lze ověřit bez zápisu do projektu:
 .\bridge\diagnose-bridge.ps1 | ConvertFrom-Json | Format-List
 ```
 
+## Render finálního videa
+
+Finální export už poskytuje upstream MCP vrstva. Nejprve lze použít
+`list_render_presets`, potom synchronní `render_project` nebo asynchronní
+`start_render` a následně `get_render_job`. Nastavení rozlišení, FPS, kodeku a
+bitrate se volí přes konkrétní Kdenlive render preset; bridge proto nevytváří
+nekompatibilní vlastní exportní formát.
+
 Setup používá Python 3.12 a CPU build PyTorch, protože WhisperX/onnxruntime zatím
 nemají kompatibilní wheels pro naše Python 3.15 MCP prostředí. Modelové váhy se
 stahují do uživatelské cache a nejsou součástí GitHubu.
@@ -241,6 +249,14 @@ Výstup obsahuje `lipsync-manifest.json`, případný `transcript.json` a
 zůstává oddělené, aby šel plán nejprve zkontrolovat.
 Při `-ExtractKeyframes` přibude také složka `keyframes` s JSON manifestem pro
 každý take.
+
+WhisperX transcript lze převést na titulkový soubor:
+
+```powershell
+& .\.lipsync-venv\Scripts\python.exe .\bridge\transcript-to-srt.py `
+  analysis\run-01\transcript.json `
+  --output analysis\run-01\subtitles.srt
+```
 
 Plán bezpečně označí beaty bez dostatečně jistého synchronizovaného take jako
 `unresolved`; nevyplňuje je náhodným klipem. `preferred_files` je volitelná nápověda

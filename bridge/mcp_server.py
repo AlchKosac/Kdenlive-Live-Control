@@ -235,6 +235,29 @@ def _diagnose_bridge(model_cache: str = r"D:\ai-toolkit\models\huggingface") -> 
         raise ProjectError("diagnose_invalid_output", "Bridge diagnosis returned invalid JSON.", "Inspect the diagnostic helper output.") from exc
 
 
+def _append_project_history(target: Path, plan_file: Path, result: dict[str, Any]) -> str:
+    history_path = target.with_suffix(".history.json")
+    entries: list[dict[str, Any]] = []
+    if history_path.is_file():
+        try:
+            existing = json.loads(history_path.read_text(encoding="utf-8"))
+            entries = list(existing.get("entries", []))
+        except (OSError, json.JSONDecodeError):
+            entries = []
+    entries.append({
+        "generated_at_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "plan": str(plan_file),
+        "project_sha256": result.get("saved_sha256"),
+        "profile": result.get("profile"),
+        "inserted": result.get("inserted", []),
+        "unresolved_beats": result.get("unresolved_beats", []),
+        "mix_duration": result.get("mix_duration", 0),
+        "warnings": result.get("warnings", []),
+    })
+    history_path.write_text(json.dumps({"project": str(target), "entries": entries}, ensure_ascii=False, indent=2), encoding="utf-8")
+    return str(history_path)
+
+
 def _build_project(
     plan_path: str,
     destination: str,
@@ -324,6 +347,7 @@ def _build_project(
             "warnings": warnings,
             "saved_sha256": saved.sha256,
         }
+        result["history"] = _append_project_history(target, plan_file, result)
         if open_live:
             result["live"] = live.open_project(str(target), os.environ.get("KDENLIVE_MCP_KDENLIVE", "kdenlive.exe"))
         return result
