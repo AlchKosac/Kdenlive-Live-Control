@@ -26,6 +26,7 @@ PLAN = ROOT / "bridge" / "plan-edit-from-scenario.ps1"
 ANNOTATIONS = ROOT / "bridge" / "apply-content-annotations.ps1"
 PIPELINE = ROOT / "bridge" / "prepare-lipsync-pipeline.ps1"
 CAPABILITIES = ROOT / "bridge" / "list-mlt-capabilities.ps1"
+DIAGNOSE = ROOT / "bridge" / "diagnose-bridge.ps1"
 
 
 def _run_transition(
@@ -218,6 +219,20 @@ def _validate_plan_file(plan: str) -> dict[str, Any]:
         validation["valid"] = False
         validation["errors"].append(f"Master audio does not exist: {master}")
     return {"plan": str(plan_path), "status": "ok" if validation["valid"] else "invalid", **validation}
+
+
+def _diagnose_bridge(model_cache: str = r"D:\ai-toolkit\models\huggingface") -> dict[str, Any]:
+    result = subprocess.run(
+        ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(DIAGNOSE), "-ModelCache", model_cache],
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("diagnose_failed", detail or "Bridge diagnosis failed.", "Inspect the local PowerShell environment.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("diagnose_invalid_output", "Bridge diagnosis returned invalid JSON.", "Inspect the diagnostic helper output.") from exc
 
 
 def _build_project(
@@ -480,6 +495,16 @@ def build_extended_server():
     )
     def validate_edit_plan(plan: str) -> dict[str, Any]:
         return _validate_plan_file(plan)
+
+    @server.tool(
+        name="diagnose_bridge",
+        title="Diagnose bridge environment",
+        description="Run a read-only readiness check for Kdenlive, MLT, FFmpeg, WhisperX and cached models.",
+    )
+    def diagnose_bridge(
+        model_cache: str = r"D:\ai-toolkit\models\huggingface",
+    ) -> dict[str, Any]:
+        return _diagnose_bridge(model_cache)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",

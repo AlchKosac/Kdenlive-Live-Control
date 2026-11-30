@@ -119,6 +119,12 @@ selže pouze volitelný download krok.
 Stejný cache adresář lze při zpracování předat transkriptoru přes
 `--cache-dir D:\ai-toolkit\models\huggingface`.
 
+Celé prostředí lze ověřit bez zápisu do projektu:
+
+```powershell
+.\bridge\diagnose-bridge.ps1 | ConvertFrom-Json | Format-List
+```
+
 Setup používá Python 3.12 a CPU build PyTorch, protože WhisperX/onnxruntime zatím
 nemají kompatibilní wheels pro naše Python 3.15 MCP prostředí. Modelové váhy se
 stahují do uživatelské cache a nejsou součástí GitHubu.
@@ -186,6 +192,8 @@ MCP wrapper přidává vlastní nástroje:
   aktuálním Kdenlive, případně filtrované podle názvu.
 - `validate_edit_plan` — read-only kontrola plánu před buildem bez zápisu do
   projektu.
+- `diagnose_bridge` — read-only kontrola Kdenlive, MLT, FFmpeg, WhisperX a
+  modelů na D:.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek
