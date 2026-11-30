@@ -19,14 +19,19 @@ and it does not replace a project file that Kdenlive has open in memory.
   transitions.
 - `bridge/add-track-transition.ps1` — safely adds a generic MLT transition
   between two sequence tracks over a frame range.
+- `bridge/mcp_server.py` — local MCP entry point that preserves upstream tools
+  and adds transition plus live-refresh capabilities.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored
   and are not published.
 
-The main project-editing operations remain provided by `mcp-kdenlive`. This
-repository contains the Windows live projection layer and its integration
-code; it is not a fork of the complete upstream MCP server.
+The main project-editing operations remain provided by `mcp-kdenlive`. The
+configured local entry point now starts `bridge/mcp_server.py`, which preserves
+the upstream tools and adds `add_track_transition` plus
+`apply_track_transition_live`. Restart the MCP server (or Codex) after changing
+the configuration. The live operation remains file-backed, but the edit and
+single-instance Kdenlive refresh happen in one MCP call.
 
 ## Video match
 

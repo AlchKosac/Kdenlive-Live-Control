@@ -10,6 +10,7 @@
 | Adaptive Brightness Match | Porovnává luma a doporučí/aplikuje korekci jasu | Funkční |
 | MLT capability catalog | Zjišťuje nativní filtry a přechody instalovaného MLT | Základ hotový |
 | Generic track transition | Přidá MLT transition mezi dvě sequence tracks v určeném rozsahu | Funkční |
+| MCP transition extension | Registruje `add_track_transition` a `apply_track_transition_live` v lokálním MCP serveru | Ověřeno v aktivním Python prostředí |
 
 ## Užitečné příkazy
 
@@ -55,6 +56,15 @@ Přidat přechod mezi tracky do bezpečné kopie projektu:
 projektu nebo kontrole revize, protože současný bridge je souborový a Kdenlive může
 mít neuložené změny v paměti. Název `-Service` musí být nativní MLT service; ověř ho
 přes `list-mlt-capabilities.ps1`.
+
+MCP wrapper přidává dva nástroje:
+
+- `add_track_transition` — zapíše přechod do nové projektové kopie.
+- `apply_track_transition_live` — provede stejný zápis a následně kopii otevře v
+  jediné viditelné instanci Kdenlive.
+
+To stále není interní API Kdenlive: živé zobrazení se obnovuje standardní akcí Open,
+ale editace a refresh jsou nyní jedna MCP operace.
 
 ## Jak probíhá editace
 
