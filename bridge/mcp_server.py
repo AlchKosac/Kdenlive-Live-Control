@@ -140,10 +140,11 @@ def _build_project(
                 raise ProjectError("plan_media_missing", f"Planned media was not added to the bin: {media}", "Check the plan paths.")
             start = int(round(int(beat["start_frame"]) / plan_fps * project_fps))
             end = int(round(int(beat["end_frame"]) / plan_fps * project_fps))
-            source_in = max(0, int(round(float(beat.get("source_in_seconds", 0)) * project_fps)))
-            source_out = max(source_in, int(round(float(beat.get("source_out_seconds", 0)) * project_fps)) - 1)
+            source_fps = float(beat.get("take_fps") or project_fps)
+            source_in = max(0, int(round(float(beat.get("source_in_seconds", 0)) * source_fps)))
+            source_out = max(source_in, int(round(float(beat.get("source_out_seconds", 0)) * source_fps)) - 1)
             placement = timeline_edit.insert_clip(edit, bin_id, "V1", start, source_in, source_out, None)
-            inserted.append({"id": beat.get("id"), "ref": placement.clips[0].ref, "start_frame": start, "end_frame": end, "file": media})
+            inserted.append({"id": beat.get("id"), "ref": placement.clips[0].ref, "start_frame": start, "end_frame": end, "source_fps": source_fps, "file": media})
         if mix_duration > 0:
             for current, following in zip(inserted, inserted[1:]):
                 if current["end_frame"] != following["start_frame"]:

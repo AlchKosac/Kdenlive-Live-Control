@@ -56,8 +56,14 @@ function Get-NormalizedCorrelation([int16[]]$Reference, [int16[]]$Candidate, [in
 }
 
 $ffmpeg = Resolve-Tool 'ffmpeg'
+$ffprobe = Resolve-Tool 'ffprobe'
 $master = (Resolve-Path -LiteralPath $MasterAudio).Path
 $take = (Resolve-Path -LiteralPath $TakeVideo).Path
+$fpsText = & $ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=noprint_wrappers=1:nokey=1 $take | Select-Object -First 1
+$takeFps = 0.0
+if ($fpsText -match '^([0-9]+)/([0-9]+)$' -and [double]$Matches[2] -ne 0) {
+    $takeFps = [math]::Round(([double]$Matches[1] / [double]$Matches[2]), 6)
+}
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("kdenlive-audio-sync-" + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($temp) | Out-Null
 $masterPcm = Join-Path $temp 'master.pcm'
@@ -95,6 +101,7 @@ try {
         master_start_seconds = $bestOffset / $SampleRate
         offset_seconds = ($bestOffset / $SampleRate) - $TakeStartSeconds
         offset_frames_at_24fps = [math]::Round((($bestOffset / $SampleRate) - $TakeStartSeconds) * 24, 3)
+        take_fps = $takeFps
         correlation = [math]::Round($bestScore, 6)
         confidence = if ($bestScore -ge 0.85) { 'high' } elseif ($bestScore -ge 0.60) { 'medium' } else { 'low' }
         method = 'normalized_pcm_cross_correlation'

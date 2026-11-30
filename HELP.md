@@ -71,7 +71,7 @@ Najít začátek take v hlavním audiu:
 ```
 
 Výstup obsahuje `master_start_seconds`, `offset_seconds`, ekvivalent v 24 fps,
-korelační skóre a `confidence`. Tato první vrstva funguje tam, kde take obsahuje
+korelační skóre, `confidence` a skutečné `take_fps`. Tato první vrstva funguje tam, kde take obsahuje
 stejný nebo dostatečně podobný referenční zvuk jako master. Samotný obrazový
 lipsync podle pohybu rtů bude další vrstva; u videí bez referenčního audia nelze
 zvukový offset určit pouze waveformem.
@@ -89,6 +89,10 @@ Pro celou složku takeů:
 Manifest rozlišuje `matched`, `low_confidence` a `unusable_audio`. Nízká korelace
 se nepoužije jako automaticky potvrzený lipsync; zůstane kandidátem pro vizuální
 analýzu nebo ruční kontrolu.
+
+Při následném buildu se `take_fps` používá pro source-in/source-out a FPS projektu
+se používá pro pozici na timeline. To zabraňuje posunu při kombinaci 24/25/30fps
+materiálu.
 
 Transcript backend:
 

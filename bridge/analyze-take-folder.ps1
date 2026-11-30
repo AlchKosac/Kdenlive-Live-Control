@@ -46,6 +46,7 @@ foreach ($file in $files) {
             master_start_seconds = $match.master_start_seconds
             offset_seconds = $match.offset_seconds
             offset_frames_at_24fps = $match.offset_frames_at_24fps
+            take_fps = $match.take_fps
             correlation = $match.correlation
             confidence = $match.confidence
             method = $match.method

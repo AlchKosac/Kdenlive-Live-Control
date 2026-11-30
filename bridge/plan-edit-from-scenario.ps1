@@ -57,6 +57,7 @@ foreach ($beat in $scenarioData.beats) {
         take_name = $best.take.name
         master_start_seconds = $best.take.master_start_seconds
         offset_seconds = $best.take.offset_seconds
+        take_fps = $best.take.take_fps
         sync_score = $best.take.correlation
         confidence = $best.take.confidence
         selection_score = [math]::Round($best.score, 4)
