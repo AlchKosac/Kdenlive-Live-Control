@@ -10,7 +10,7 @@ from pathlib import Path
 from mcp_kdenlive.errors import ProjectError
 
 
-BRIDGE = Path(__file__).resolve().parent / "open-kdenlive-project.ps1"
+BRIDGE = Path(__file__).resolve().parent / "kdenlive-container.ps1"
 PLUGIN_REQUEST = Path(__file__).resolve().parent / "live-plugin-request.ps1"
 
 
@@ -25,7 +25,8 @@ def open_project(project: str, kdenlive: str) -> dict[str, str]:
         raise ProjectError("kdenlive_missing", f"Kdenlive executable was not found: {exe}", "Set KDENLIVE_MCP_KDENLIVE to the installed executable.")
     try:
         result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(BRIDGE), "-Project", str(path), "-Kdenlive", str(exe)],
+            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(BRIDGE), "-Project", str(path), "-Kdenlive", str(exe),
+             "-ContainerRoot", os.environ.get("KDENLIVE_MCP_CONTAINER_ROOT", str(Path(__file__).resolve().parent.parent / "container"))],
             capture_output=True,
             text=True,
             timeout=45,

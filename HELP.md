@@ -16,6 +16,17 @@
 | Scene Detector | Najde přirozené střihové body a scény pomocí FFmpeg scene score | Funkční fallback bez Python balíků |
 | Keyframe Extractor | Vytvoří reprezentativní snímky pro obsahovou/vision analýzu | Funkční lokální vrstva |
 
+### Versioned Kdenlive container
+
+Živé otevírání projektu používá `bridge/kdenlive-container.ps1`. Podle verze
+instalovaného Kdenlive vyhledá manifest v `container/versions/<verze>/`.
+Side-by-side runtime spustí pouze tehdy, když je manifest povolený, runtime
+existuje a případný hash základní instalace souhlasí. Instalaci Kdenlive nikdy
+nepřepisuje. Pokud validní runtime není k dispozici, automaticky použije
+stávající stock/file-backed launcher.
+
+Kořen kontejneru lze změnit přes `KDENLIVE_MCP_CONTAINER_ROOT`.
+
 ## Užitečné příkazy
 
 Najít návazný snímek:

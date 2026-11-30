@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "version": "26.08.3",
+  "enabled": false,
+  "runtime_executable": "runtime/bin/kdenlive.exe",
+  "base_sha256": "",
+  "capabilities": [
+    "file-backed-fallback"
+  ],
+  "notes": "Template for installed Kdenlive 26.08.3. Enable only after placing a validated side-by-side runtime in this version directory. The stock installation is never modified."
+}

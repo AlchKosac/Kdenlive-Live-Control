@@ -9,7 +9,9 @@ and it does not replace a project file that Kdenlive has open in memory.
 
 ## What is included
 
-- `bridge/open-kdenlive-project.ps1` — standalone Windows launcher helper.
+- `bridge/kdenlive-container.ps1` — versioned side-by-side runtime manager;
+  it never modifies the installed Kdenlive and falls back to the stock launcher.
+- `bridge/open-kdenlive-project.ps1` — stock Windows launcher helper used by the fallback.
 - `bridge/live.py` — Python helper used by the MCP integration.
 - `bridge/find-video-match.ps1` — fast frame matching for aligning clips by
   visual similarity.
@@ -46,6 +48,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   FFmpeg, WhisperX and cached models.
 - `plugin/` — Qt 6 `QLocalServer` IPC skeleton for a custom Kdenlive build;
   stock Kdenlive continues using the file-backed fallback.
+- `container/versions/` — version manifests for compatible in-memory runtimes;
+  manifests remain disabled until a matching runtime is installed and validated.
 - `bridge/download-whisperx-model.py` — optional explicit model prefetch into
   the local Hugging Face cache; accepts `--cache-dir` for a separate disk.
 - `bridge/plan-edit-from-scenario.ps1` — converts a lipsync manifest and
