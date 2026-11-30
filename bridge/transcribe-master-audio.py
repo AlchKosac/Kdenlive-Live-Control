@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +20,10 @@ def main() -> int:
     parser.add_argument("--device", default="cpu", help="WhisperX device, for example cpu or cuda")
     parser.add_argument("--compute-type", default="int8", help="WhisperX compute type")
     parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--cache-dir", default=None, help="Hugging Face cache root for model files")
     args = parser.parse_args()
+    if args.cache_dir:
+        os.environ["HF_HOME"] = str(args.cache_dir)
 
     if importlib.util.find_spec("whisperx") is None:
         print(

@@ -2,6 +2,7 @@
 param(
     [string]$Environment = '.lipsync-venv',
     [string]$Model = 'tiny',
+    [string]$ModelCache = '',
     [switch]$DownloadModel
 )
 
@@ -23,7 +24,9 @@ $env:UV_CACHE_DIR = Join-Path (Get-Location) '.uv-cache'
 Write-Output "Lipsync environment ready: $python"
 Write-Output "Run: $python bridge\transcribe-master-audio.py <audio> --output-json <json> --model tiny"
 if ($DownloadModel) {
-    & $python (Join-Path $PSScriptRoot 'download-whisperx-model.py') --model $Model --device cpu --compute-type int8
+    $downloadArgs = @('--model', $Model, '--device', 'cpu', '--compute-type', 'int8')
+    if ($ModelCache) { New-Item -ItemType Directory -Force -Path $ModelCache | Out-Null; $downloadArgs += @('--cache-dir', $ModelCache) }
+    & $python (Join-Path $PSScriptRoot 'download-whisperx-model.py') @downloadArgs
     if ($LASTEXITCODE -ne 0) { throw "WhisperX model download failed." }
     Write-Output "WhisperX model cached: $Model"
 }

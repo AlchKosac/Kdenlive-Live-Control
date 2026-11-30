@@ -108,12 +108,16 @@ Transcript backend:
 Model lze stáhnout předem (váhy se necommitují do GitHubu):
 
 ```powershell
-.\bridge\setup-lipsync.ps1 -DownloadModel -Model tiny
+.\bridge\setup-lipsync.ps1 -DownloadModel -Model tiny `
+  -ModelCache D:\ai-toolkit\models\huggingface
 ```
 
 Při offline použití lze místo názvu modelu předat lokální adresář přes
 `--model-path`. Pokud Hugging Face není dostupný, setup prostředí stále projde;
 selže pouze volitelný download krok.
+
+Stejný cache adresář lze při zpracování předat transkriptoru přes
+`--cache-dir D:\ai-toolkit\models\huggingface`.
 
 Setup používá Python 3.12 a CPU build PyTorch, protože WhisperX/onnxruntime zatím
 nemají kompatibilní wheels pro naše Python 3.15 MCP prostředí. Modelové váhy se

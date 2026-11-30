@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 
 
@@ -13,7 +14,10 @@ def main() -> int:
     parser.add_argument("--model", default="tiny", help="WhisperX model name, for example tiny, base or small")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--compute-type", default="int8")
+    parser.add_argument("--cache-dir", default=None, help="Hugging Face cache root for model files")
     args = parser.parse_args()
+    if args.cache_dir:
+        os.environ["HF_HOME"] = str(args.cache_dir)
     if importlib.util.find_spec("whisperx") is None:
         print(json.dumps({"status": "backend_unavailable", "message": "WhisperX is not installed."}, ensure_ascii=False))
         return 2
@@ -24,7 +28,7 @@ def main() -> int:
     except Exception as exc:
         print(json.dumps({"status": "download_failed", "model": args.model, "message": str(exc)}, ensure_ascii=False))
         return 3
-    print(json.dumps({"status": "ok", "model": args.model, "device": args.device, "compute_type": args.compute_type}))
+    print(json.dumps({"status": "ok", "model": args.model, "device": args.device, "compute_type": args.compute_type, "cache_dir": os.environ.get("HF_HOME")}))
     return 0
 
 
