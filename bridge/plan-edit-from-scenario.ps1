@@ -25,11 +25,18 @@ function Get-Values($object, [string]$name) {
     if ($null -eq $value) { return @() }
     return @($value | ForEach-Object { ([string]$_).ToLowerInvariant() })
 }
-function Get-ContentValues($content, [string]$name) {
+function Get-ContentValues($content, [string]$name, [double]$frameStart = -1, [double]$frameEnd = -1) {
     $values = [System.Collections.Generic.List[string]]::new()
     foreach ($value in (Get-Values $content $name)) { $values.Add($value) }
     foreach ($frame in @($content.keyframes)) {
-        foreach ($value in (Get-Values $frame.content $name)) { $values.Add($value) }
+        $include = $true
+        if ($frameStart -ge 0 -and $frameEnd -ge 0 -and $null -ne $frame.time_seconds) {
+            $time = [double]$frame.time_seconds
+            $include = $time -ge $frameStart -and $time -lt $frameEnd
+        }
+        if ($include) {
+            foreach ($value in (Get-Values $frame.content $name)) { $values.Add($value) }
+        }
     }
     return @($values)
 }
@@ -44,7 +51,9 @@ foreach ($beat in $scenarioData.beats) {
         $preferredBonus = if ($preferred -contains $take.name -or $preferred -contains $take.file) { 2.0 } else { 0.0 }
         $confidenceBonus = switch ($take.confidence) { 'high' { 2.0 } 'medium' { 1.0 } default { 0.0 } }
         $content = $take.content
-        $takeTags = @(Get-ContentValues $content 'tags') + @(Get-ContentValues $content 'subjects') + @(Get-ContentValues $content 'actions')
+        $sourceStart = [double]$beat.start_seconds - [double]$take.master_start_seconds
+        $sourceEnd = [double]$beat.end_seconds - [double]$take.master_start_seconds
+        $takeTags = @(Get-ContentValues $content 'tags' $sourceStart $sourceEnd) + @(Get-ContentValues $content 'subjects' $sourceStart $sourceEnd) + @(Get-ContentValues $content 'actions' $sourceStart $sourceEnd)
         $tagMatches = @($wantedTags | Where-Object { $takeTags -contains $_ } | Select-Object -Unique).Count
         $contentScore = [double]$tagMatches * 1.5
         [pscustomobject]@{

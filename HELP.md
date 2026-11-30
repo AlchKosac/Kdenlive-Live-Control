@@ -237,8 +237,8 @@ ze scénáře, později ji nahradí sémantické tagy z vision analyzátoru.
 Beat může obsahovat také `tags`, `subjects` a `actions`. Pokud má take v manifestu
 obsahové pole se stejnými hodnotami, planner přidá shodu do `content_matches` a
 upřednostní ho před časově podobným, ale obsahově nevhodným takeem.
-Planner pro tuto shodu prohledává také `content.keyframes[*].content`, takže tag
-z keyframu se započítá i v případě, že není uvedený na úrovni celého takeu.
+Planner pro tuto shodu prohledává také `content.keyframes[*].content` a používá
+čas keyframu relativně k takeu, takže tag se započítá jen v intervalu daného beatu.
 
 Následné vytvoření projektu probíhá přes MCP nástroj:
 
