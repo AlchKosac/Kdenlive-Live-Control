@@ -10,10 +10,11 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import uuid
 from pathlib import Path
 from typing import Any
 
-from mcp_kdenlive import live
+from mcp_kdenlive import create, edits, live, timeline_edit, writer
 from mcp_kdenlive.errors import ProjectError
 from mcp_kdenlive.server import build_server
 
@@ -87,6 +88,71 @@ def _run_plan(manifest: str, scenario: str, destination: str, fps: int) -> dict[
         raise ProjectError("plan_invalid_output", "Edit planner returned invalid JSON.", "Inspect the planner output.") from exc
 
 
+def _build_project(
+    plan_path: str,
+    destination: str,
+    profile: str,
+    overwrite: bool,
+    template: str | None = None,
+) -> dict[str, Any]:
+    plan_file = Path(plan_path).expanduser().resolve()
+    target = Path(destination).expanduser().resolve()
+    if not plan_file.is_file():
+        raise ProjectError("invalid_plan", f"Edit plan does not exist: {plan_file}", "Pass an existing edit-plan.json.")
+    if target.exists() and not overwrite:
+        raise ProjectError("destination_exists", f"Destination already exists: {target}", "Set overwrite=true or choose another destination.")
+    data = json.loads(plan_file.read_text(encoding="utf-8"))
+    master = Path(data["master_audio"]).expanduser().resolve()
+    planned = [beat for beat in data.get("beats", []) if beat.get("status") == "planned"]
+    if not master.is_file():
+        raise ProjectError("master_audio_missing", f"Master audio does not exist: {master}", "Fix master_audio in the manifest/plan.")
+    if not planned:
+        raise ProjectError("empty_edit_plan", "The edit plan contains no planned beats.", "Resolve at least one beat before building a project.")
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    template_path = Path(template).expanduser().resolve() if template else None
+    if template_path and not template_path.is_file():
+        raise ProjectError("template_missing", f"Template project does not exist: {template_path}", "Pass an existing .kdenlive template.")
+    temporary = target.with_name(f".{target.stem}.build-{uuid.uuid4().hex}.kdenlive")
+    try:
+        if template_path:
+            edit = writer.open_for_edit(str(template_path))
+            source_project = template_path
+        else:
+            create.create_project(str(temporary), str(master), profile=profile, overwrite=True)
+            edit = writer.open_for_edit(str(temporary))
+            source_project = temporary
+        media_paths = sorted({str(Path(beat["file"]).expanduser().resolve()) for beat in planned})
+        added = edits.add_media(edit, media_paths)
+        bin_ids = {item.media: item.bin_id for item in added}
+        inserted = []
+        for beat in planned:
+            media = str(Path(beat["file"]).expanduser().resolve())
+            bin_id = bin_ids.get(media)
+            if bin_id is None:
+                raise ProjectError("plan_media_missing", f"Planned media was not added to the bin: {media}", "Check the plan paths.")
+            start = int(beat["start_frame"])
+            end = int(beat["end_frame"])
+            source_in = max(0, int(round(float(beat.get("source_in_seconds", 0)) * int(data.get("fps", 24)))))
+            source_out = max(source_in, int(round(float(beat.get("source_out_seconds", 0)) * int(data.get("fps", 24)))) - 1)
+            placement = timeline_edit.insert_clip(edit, bin_id, "V1", start, source_in, source_out, None)
+            inserted.append({"id": beat.get("id"), "ref": placement.clips[0].ref, "start_frame": start, "end_frame": end, "file": media})
+        saved = writer.save(edit, str(target), overwrite=overwrite)
+        return {
+            "status": "ok",
+            "project": str(target),
+            "profile": profile,
+            "template": str(source_project) if template_path else None,
+            "master_audio": str(master),
+            "inserted": inserted,
+            "unresolved_beats": [beat.get("id") for beat in data.get("beats", []) if beat.get("status") == "unresolved"],
+            "saved_sha256": saved.sha256,
+        }
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
 def build_extended_server():
     server = build_server()
 
@@ -151,6 +217,24 @@ def build_extended_server():
         fps: int = 24,
     ) -> dict[str, Any]:
         return _run_plan(manifest, scenario, destination, fps)
+
+    @server.tool(
+        name="build_kdenlive_project_from_plan",
+        title="Build Kdenlive project from edit plan",
+        description=(
+            "Build a real Kdenlive project from an edit-plan JSON. The master audio is kept on "
+            "the audio timeline and planned takes are inserted on V1; unresolved beats are "
+            "reported and are never filled with guessed media."
+        ),
+    )
+    def build_kdenlive_project_from_plan(
+        plan: str,
+        destination: str,
+        profile: str = "hdv_1080_25p",
+        overwrite: bool = False,
+        template: str | None = None,
+    ) -> dict[str, Any]:
+        return _build_project(plan, destination, profile, overwrite, template)
 
     return server
 
