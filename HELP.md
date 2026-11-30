@@ -174,6 +174,8 @@ MCP wrapper přidává dva nástroje:
   beatů a vrátí nevyřešené beaty místo náhodných výběrů.
 - `apply_content_annotations` — připojí externí vision metadata k takeům podle
   cesty nebo názvu souboru.
+- `prepare_lipsync_pipeline` — spustí celou přípravu manifestu, volitelnou
+  transkripci, anotace a scénářový edit plan v jednom MCP volání.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek

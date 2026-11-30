@@ -44,6 +44,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   one reproducible command.
 - `apply_content_annotations` — MCP capability for attaching external vision
   metadata to takes before planning.
+- `prepare_lipsync_pipeline` — MCP capability that runs the complete analysis
+  pipeline and returns manifest, transcript and edit-plan paths.
 - `build_kdenlive_project_from_plan` — MCP capability that turns an edit plan
   into a real Kdenlive project with master audio on A1 and takes on V1; it can
   add adjacent mixes and refresh the visible Kdenlive instance.

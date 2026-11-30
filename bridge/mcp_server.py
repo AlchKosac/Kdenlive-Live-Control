@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TRANSITION = ROOT / "bridge" / "add-track-transition.ps1"
 PLAN = ROOT / "bridge" / "plan-edit-from-scenario.ps1"
 ANNOTATIONS = ROOT / "bridge" / "apply-content-annotations.ps1"
+PIPELINE = ROOT / "bridge" / "prepare-lipsync-pipeline.ps1"
 
 
 def _run_transition(
@@ -108,6 +109,43 @@ def _apply_content_annotations(manifest: str, annotations: str, destination: str
         return json.loads(result.stdout)
     except json.JSONDecodeError as exc:
         raise ProjectError("content_annotations_invalid_output", "Content annotation merge returned invalid JSON.", "Inspect the helper output.") from exc
+
+
+def _run_pipeline(
+    master_audio: str,
+    takes_folder: str,
+    scenario: str,
+    output_directory: str,
+    fps: int,
+    include_scenes: bool,
+    annotations: str | None,
+    transcribe_master: bool,
+    language: str,
+    model: str,
+    model_cache: str,
+) -> dict[str, Any]:
+    args = [
+        "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(PIPELINE),
+        "-MasterAudio", str(Path(master_audio).expanduser().resolve()),
+        "-TakesFolder", str(Path(takes_folder).expanduser().resolve()),
+        "-Scenario", str(Path(scenario).expanduser().resolve()),
+        "-OutputDirectory", str(Path(output_directory).expanduser().resolve()),
+        "-Fps", str(fps), "-Language", language, "-Model", model, "-ModelCache", model_cache,
+    ]
+    if include_scenes:
+        args.append("-IncludeScenes")
+    if annotations:
+        args.extend(["-Annotations", str(Path(annotations).expanduser().resolve())])
+    if transcribe_master:
+        args.append("-TranscribeMaster")
+    result = subprocess.run(args, capture_output=True, text=True, timeout=900, check=False)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ProjectError("pipeline_failed", detail or "Lipsync pipeline failed.", "Check the media, scenario and model cache.")
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise ProjectError("pipeline_invalid_output", "Lipsync pipeline returned invalid JSON.", "Inspect the PowerShell helper output.") from exc
 
 
 def _build_project(
@@ -278,6 +316,32 @@ def build_extended_server():
         destination: str,
     ) -> dict[str, Any]:
         return _apply_content_annotations(manifest, annotations, destination)
+
+    @server.tool(
+        name="prepare_lipsync_pipeline",
+        title="Prepare lipsync pipeline",
+        description=(
+            "Run take audio matching, optional scene/content analysis, optional WhisperX "
+            "transcription and scenario planning as one reproducible operation."
+        ),
+    )
+    def prepare_lipsync_pipeline(
+        master_audio: str,
+        takes_folder: str,
+        scenario: str,
+        output_directory: str,
+        fps: int = 24,
+        include_scenes: bool = False,
+        annotations: str | None = None,
+        transcribe_master: bool = False,
+        language: str = "cs",
+        model: str = "tiny",
+        model_cache: str = r"D:\ai-toolkit\models\huggingface",
+    ) -> dict[str, Any]:
+        return _run_pipeline(
+            master_audio, takes_folder, scenario, output_directory, fps,
+            include_scenes, annotations, transcribe_master, language, model, model_cache,
+        )
 
     @server.tool(
         name="build_kdenlive_project_from_plan",
