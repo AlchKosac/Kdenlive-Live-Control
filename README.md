@@ -27,6 +27,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   a ranked lipsync manifest.
 - `bridge/detect-video-scenes.ps1` — detects candidate scene boundaries using
   FFmpeg's scene score without requiring Python vision packages.
+- `bridge/extract-keyframes.ps1` — exports representative frames and a JSON
+  manifest for later vision/content analysis.
 - `bridge/transcribe-master-audio.py` — optional WhisperX transcript and
   word-alignment adapter.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that

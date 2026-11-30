@@ -14,6 +14,7 @@
 | Master Audio Sync | Najde posun audia take vůči hlavnímu audiu korelací PCM a vrátí JSON s offsetem a jistotou | První funkční vrstva |
 | Take Folder Analyzer | Projde celou složku takeů a vytvoří lipsync manifest seřazený podle shody | Funkční audio vrstva |
 | Scene Detector | Najde přirozené střihové body a scény pomocí FFmpeg scene score | Funkční fallback bez Python balíků |
+| Keyframe Extractor | Vytvoří reprezentativní snímky pro obsahovou/vision analýzu | Funkční lokální vrstva |
 
 ## Užitečné příkazy
 
@@ -121,6 +122,21 @@ Do manifestu lze přidat také přirozené střihové body:
 Samostatně lze analyzovat jeden soubor přes `detect-video-scenes.ps1`. Tato vrstva
 není sémantické porozumění obsahu; pouze najde vizuální změny, které se hodí jako
 bezpečné hranice pro další výběr záběrů.
+
+Vytvořit reprezentativní snímky pro vision analýzu:
+
+```powershell
+.\bridge\extract-keyframes.ps1 `
+  -Video video\takes\take_07.mp4 `
+  -OutputDirectory analysis\keyframes\take_07 `
+  -IntervalSeconds 2 `
+  -Width 384 `
+  -OutputJson analysis\take_07.keyframes.json
+```
+
+Keyframe manifest je záměrně oddělený od edit plánu: nejprve lze popsat obsah
+záběrů (postavy, akce, nálada, směr pohybu) a teprve potom tyto popisy použít při
+výběru podle scénáře.
 
 MCP wrapper přidává dva nástroje:
 

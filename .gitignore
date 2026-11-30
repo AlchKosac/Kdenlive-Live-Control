@@ -10,6 +10,7 @@ test/**/*.mov
 test/**/*.wav
 test/*.png
 test/**/*.png
+test/**/keyframes/
 test/**/*.framemd5
 test/**/*.gray
 test/**/lipsync-manifest.json
