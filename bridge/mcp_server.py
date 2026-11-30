@@ -259,15 +259,18 @@ def _diagnose_live_control() -> dict[str, Any]:
     executable = Path(os.environ.get("KDENLIVE_MCP_KDENLIVE", r"C:\Program Files\Kdenlive\bin\kdenlive.exe"))
     adapter = os.environ.get("KDENLIVE_MCP_LIVE_API", "")
     custom_available = bool(adapter and Path(adapter).expanduser().is_file())
+    endpoint = live._discover_live_endpoint()
+    endpoint_available = endpoint is not None
     return {
-        "mode": "custom_adapter" if custom_available else "file_backed",
+        "mode": "in_memory" if endpoint_available else ("custom_adapter" if custom_available else "file_backed"),
         "stock_in_memory_api": False,
         "kdenlive": str(executable),
         "kdenlive_available": executable.is_file(),
         "custom_adapter": str(Path(adapter).expanduser()) if adapter else None,
         "custom_adapter_available": custom_available,
+        "live_endpoint_discovered": endpoint_available,
         "fallback": "open_project_live uses the single-instance Open action; edits remain revision-safe file-backed copies.",
-        "next_step": "Set KDENLIVE_MCP_LIVE_API to a compatible adapter executable/script only when a custom Kdenlive scripting build is installed." if not custom_available else "Custom adapter detected; keep file-backed fallback enabled for unsupported operations.",
+        "next_step": "Live in-memory control is ready; use invoke_live_plugin with revision-safe methods." if endpoint_available else ("Set KDENLIVE_MCP_LIVE_API to a compatible adapter executable/script only when a custom Kdenlive scripting build is installed." if not custom_available else "Custom adapter detected; keep file-backed fallback enabled for unsupported operations."),
     }
 
 
