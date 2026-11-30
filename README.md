@@ -11,6 +11,8 @@ and it does not replace a project file that Kdenlive has open in memory.
 
 - `bridge/open-kdenlive-project.ps1` — standalone Windows launcher helper.
 - `bridge/live.py` — Python helper used by the MCP integration.
+- `bridge/find-video-match.ps1` — fast frame matching for aligning clips by
+  visual similarity.
 - `bridge/README.md` — integration notes.
 - `test/` — local test fixtures; media and generated project files are ignored
   and are not published.
@@ -18,6 +20,22 @@ and it does not replace a project file that Kdenlive has open in memory.
 The main project-editing operations remain provided by `mcp-kdenlive`. This
 repository contains the Windows live projection layer and its integration
 code; it is not a fork of the complete upstream MCP server.
+
+## Video match
+
+The bridge can find the nearest matching cut frame between two clips. It
+compares the last frame of the reference clip against a configurable range in
+the next clip with FFmpeg SSIM, preserves the source frame rate, and reports
+the best-ranked candidates for a quick Kdenlive verification. This supports
+matching moving subjects such as a character's pose, height, and position
+when an exact frame is unavailable.
+
+```powershell
+.\bridge\find-video-match.ps1 `
+  -Reference test\2\short_1.mp4 `
+  -Candidate test\2\short_2.mp4 `
+  -StartFrame 0 -EndFrame 80
+```
 
 ## Requirements
 

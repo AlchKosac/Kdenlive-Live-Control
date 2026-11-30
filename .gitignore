@@ -1,13 +1,18 @@
 # Local Kdenlive state and generated projects
 test/*.kdenlive
+test/**/*.kdenlive
 test/kdenlive-testrc
 test/*.mp4
 test/*.mov
 test/*.wav
+test/**/*.mp4
+test/**/*.mov
+test/**/*.wav
 test/*.png
 test/**/*.png
 test/**/*.framemd5
 test/**/*.gray
+bridge/.kdenlive-match-*/
 
 # Python and Windows noise
 __pycache__/

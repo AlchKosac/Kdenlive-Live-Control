@@ -49,3 +49,9 @@ not yet a committed edit; verify it in Kdenlive before finalizing.
 5. Lower or mute the second audio clip and keep one normalized audio result.
 6. Open the result with `open_project_live` so the user can watch Kdenlive update.
 7. Do not touch the user's main Kdenlive project.
+
+## Development rule
+
+- When the MCP is missing a needed project profile, effect, transition, or other
+  editing capability, extend the MCP/tooling implementation instead of silently
+  changing the source frame rate or using an unrelated workaround.
