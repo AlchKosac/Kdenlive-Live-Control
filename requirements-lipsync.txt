@@ -1,2 +1,3 @@
 # Installed by bridge/setup-lipsync.ps1 into a separate Python 3.12 environment.
 whisperx>=3.8.4
+opencv-python>=4.10.0,<5.0

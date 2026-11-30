@@ -33,6 +33,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   lipsync manifest so scenario planning can score tags, subjects and actions.
 - `bridge/transcribe-master-audio.py` — optional WhisperX transcript and
   word-alignment adapter.
+- `bridge/analyze-visual-lipsync.py` — optional face/lower-face motion signal
+  for refining audio-based lipsync candidates.
 - `bridge/transcript-to-srt.py` — converts WhisperX segments to UTF-8 SRT
   subtitles; Kdenlive title/subtitle placement is the next integration layer.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that

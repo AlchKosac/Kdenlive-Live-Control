@@ -73,9 +73,10 @@ Najít začátek take v hlavním audiu:
 
 Výstup obsahuje `master_start_seconds`, `offset_seconds`, ekvivalent v 24 fps,
 korelační skóre, `confidence` a skutečné `take_fps`. Tato první vrstva funguje tam, kde take obsahuje
-stejný nebo dostatečně podobný referenční zvuk jako master. Samotný obrazový
-lipsync podle pohybu rtů bude další vrstva; u videí bez referenčního audia nelze
-zvukový offset určit pouze waveformem.
+stejný nebo dostatečně podobný referenční zvuk jako master. Vizuální korekční
+vrstvu lze spustit přes `analyze-visual-lipsync.py`: detekuje obličej a
+normalizovaný pohyb dolní části obličeje. Je to kandidátní signál pro zpřesnění
+audio/WhisperX času, nikoli náhrada hlavních časových značek.
 
 Pro celou složku takeů:
 
