@@ -52,6 +52,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   into a real Kdenlive project with master audio on A1 and takes on V1; it can
   add adjacent mixes and refresh the visible Kdenlive instance.
 - `examples/lipsync-scenario.json` — minimal scenario-beat format.
+- `examples/vision-annotations.json` — example content metadata consumed by
+  the annotation merge and pipeline.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored

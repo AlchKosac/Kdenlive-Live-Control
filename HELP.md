@@ -164,6 +164,7 @@ Vision anotace lze do lipsync manifestu připojit deterministickým merge krokem
 Anotace se párují podle `file`, `path` nebo `name` a slučují pole `tags`,
 `subjects` a `actions`. Stejnou operaci poskytuje MCP nástroj
 `apply_content_annotations`.
+Referenční vstupní formát je v `examples\vision-annotations.json`.
 
 MCP wrapper přidává dva nástroje:
 

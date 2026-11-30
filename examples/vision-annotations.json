@@ -1,0 +1,24 @@
+{
+  "takes": [
+    {
+      "name": "take_01.mp4",
+      "content": {
+        "tags": ["performer", "wide"],
+        "subjects": ["performer"],
+        "actions": ["sings"]
+      },
+      "confidence": "high",
+      "notes": "Stable wide performance framing"
+    },
+    {
+      "name": "take_02.mp4",
+      "content": {
+        "tags": ["performer", "closeup"],
+        "subjects": ["performer"],
+        "actions": ["sings"]
+      },
+      "confidence": "high",
+      "notes": "Close-up suitable for chorus"
+    }
+  ]
+}
