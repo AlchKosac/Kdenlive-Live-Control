@@ -58,6 +58,7 @@ foreach ($take in @($manifestData.takes)) {
         tags = Merge-Values (Get-Values $existing 'tags') (Get-AnnotationValues $annotation 'tags')
         subjects = Merge-Values (Get-Values $existing 'subjects') (Get-AnnotationValues $annotation 'subjects')
         actions = Merge-Values (Get-Values $existing 'actions') (Get-AnnotationValues $annotation 'actions')
+        keyframes = @($existing.keyframes) + @($annotation.keyframes)
     }
     $take | Add-Member -MemberType NoteProperty -Name content -Value $mergedContent -Force
     if ($annotation.confidence) {

@@ -25,6 +25,14 @@ function Get-Values($object, [string]$name) {
     if ($null -eq $value) { return @() }
     return @($value | ForEach-Object { ([string]$_).ToLowerInvariant() })
 }
+function Get-ContentValues($content, [string]$name) {
+    $values = [System.Collections.Generic.List[string]]::new()
+    foreach ($value in (Get-Values $content $name)) { $values.Add($value) }
+    foreach ($frame in @($content.keyframes)) {
+        foreach ($value in (Get-Values $frame.content $name)) { $values.Add($value) }
+    }
+    return @($values)
+}
 foreach ($beat in $scenarioData.beats) {
     if ($null -eq $beat.start_seconds -or $null -eq $beat.end_seconds) {
         throw "Beat '$($beat.id)' must define start_seconds and end_seconds."
@@ -36,7 +44,7 @@ foreach ($beat in $scenarioData.beats) {
         $preferredBonus = if ($preferred -contains $take.name -or $preferred -contains $take.file) { 2.0 } else { 0.0 }
         $confidenceBonus = switch ($take.confidence) { 'high' { 2.0 } 'medium' { 1.0 } default { 0.0 } }
         $content = $take.content
-        $takeTags = @(Get-Values $content 'tags') + @(Get-Values $content 'subjects') + @(Get-Values $content 'actions')
+        $takeTags = @(Get-ContentValues $content 'tags') + @(Get-ContentValues $content 'subjects') + @(Get-ContentValues $content 'actions')
         $tagMatches = @($wantedTags | Where-Object { $takeTags -contains $_ } | Select-Object -Unique).Count
         $contentScore = [double]$tagMatches * 1.5
         [pscustomobject]@{
