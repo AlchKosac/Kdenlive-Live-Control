@@ -211,6 +211,8 @@ MCP wrapper přidává vlastní nástroje:
   velikostí a průhledností; výsledný klip lze vložit do projektu.
 - `normalize_audio_media` — normalizuje finální nebo master audio na cílové
   LUFS, true peak a loudness range.
+- `get_project_history` — read-only vrátí poslední buildy projektu z jeho
+  `.history.json`, nejnovější záznamy jsou první.
 
 Barevná korekce, postprocessing, výřezy a maskování se řeší přes upstream MCP
 nástroje `list_effects`, `add_effect`, `update_effect` a `remove_effect`.

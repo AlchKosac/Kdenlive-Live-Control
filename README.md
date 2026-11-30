@@ -64,6 +64,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   position, size and opacity.
 - `normalize_audio_media` — renders media to a target integrated loudness,
   true peak and loudness range.
+- `get_project_history` — reads the latest bridge build entries from the
+  project's `.history.json` without opening or modifying Kdenlive.
 - Upstream `list_effects`, `add_effect`, `update_effect` and `remove_effect`
   cover color correction, postprocessing, crop, transform and mask effects.
 - Upstream `add_title` supports text overlays with alignment or exact `x/y`
