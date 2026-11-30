@@ -48,6 +48,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   pipeline and returns manifest, transcript and edit-plan paths.
 - `prepare_and_build_lipsync_project` — runs the same pipeline and creates the
   Kdenlive project when the plan contains sufficiently confident beats.
+- `list_capabilities` — MCP capability catalog for installed MLT filters and
+  transitions, with optional name filtering.
 - `build_kdenlive_project_from_plan` — MCP capability that turns an edit plan
   into a real Kdenlive project with master audio on A1 and takes on V1; it can
   add adjacent mixes and refresh the visible Kdenlive instance.

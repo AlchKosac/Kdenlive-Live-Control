@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,7 @@ TRANSITION = ROOT / "bridge" / "add-track-transition.ps1"
 PLAN = ROOT / "bridge" / "plan-edit-from-scenario.ps1"
 ANNOTATIONS = ROOT / "bridge" / "apply-content-annotations.ps1"
 PIPELINE = ROOT / "bridge" / "prepare-lipsync-pipeline.ps1"
+CAPABILITIES = ROOT / "bridge" / "list-mlt-capabilities.ps1"
 
 
 def _run_transition(
@@ -175,6 +177,31 @@ def _validate_edit_plan(data: dict[str, Any]) -> dict[str, Any]:
         if current[0] < previous[1]:
             errors.append(f"Beats {previous[2]} and {current[2]} overlap on the timeline.")
     return {"valid": not errors, "errors": errors, "warnings": warnings}
+
+
+def _list_capabilities(kind: str = "all", search: str | None = None) -> dict[str, Any]:
+    if kind not in {"all", "filters", "transitions"}:
+        raise ProjectError("invalid_capability_kind", "kind must be all, filters or transitions.", "Choose a supported capability kind.")
+    temp_path = Path(tempfile.gettempdir()) / f"kdenlive-capabilities-{uuid.uuid4().hex}.json"
+    args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(CAPABILITIES), "-Json", str(temp_path)]
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=60, check=False)
+        if result.returncode:
+            detail = (result.stderr or result.stdout).strip()
+            raise ProjectError("capability_query_failed", detail or "MLT capability query failed.", "Check the installed melt executable.")
+        data = json.loads(temp_path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise ProjectError("capability_invalid_output", "MLT capability query returned invalid JSON.", "Inspect the capability helper output.") from exc
+    finally:
+        temp_path.unlink(missing_ok=True)
+    if kind != "all":
+        data = {**data, "filters": data.get("filters", []) if kind == "filters" else [], "transitions": data.get("transitions", []) if kind == "transitions" else []}
+    if search:
+        needle = search.lower()
+        data["filters"] = [item for item in data.get("filters", []) if needle in item.lower()]
+        data["transitions"] = [item for item in data.get("transitions", []) if needle in item.lower()]
+    data["counts"] = {"filters": len(data.get("filters", [])), "transitions": len(data.get("transitions", []))}
+    return data
 
 
 def _build_project(
@@ -418,6 +445,17 @@ def build_extended_server():
             mix_duration, open_live,
         )
         return {"pipeline": prepared, "project": built}
+
+    @server.tool(
+        name="list_capabilities",
+        title="List MLT capabilities",
+        description="List installed MLT filters and transitions, optionally filtered by kind and name.",
+    )
+    def list_capabilities(
+        kind: str = "all",
+        search: str | None = None,
+    ) -> dict[str, Any]:
+        return _list_capabilities(kind, search)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",

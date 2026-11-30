@@ -182,6 +182,8 @@ MCP wrapper přidává dva nástroje:
   transkripci, anotace a scénářový edit plan v jednom MCP volání.
 - `prepare_and_build_lipsync_project` — po přípravě automaticky vytvoří
   Kdenlive projekt; unresolved beat nevyplní náhodným klipem.
+- `list_capabilities` — vrátí nativní MLT filtry a přechody instalované v
+  aktuálním Kdenlive, případně filtrované podle názvu.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek
@@ -266,7 +268,5 @@ Neuložené změny v Kdenlive je nutné před reloadem uložit nebo vědomě zah
 
 ## Další plán
 
-1. Převést MLT capability catalog do MCP nástroje `list_capabilities`.
-2. Zabalit obecný track transition helper přímo do MCP capability.
-3. Zachovat jeden kanonický projekt a historii změn.
-4. Prověřit skutečné live napojení; stock Kdenlive zatím neposkytuje spolehlivé veřejné API pro zápis živé timeline.
+1. Zachovat jeden kanonický projekt a historii změn.
+2. Prověřit skutečné live napojení; stock Kdenlive zatím neposkytuje spolehlivé veřejné API pro zápis živé timeline.
