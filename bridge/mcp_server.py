@@ -124,6 +124,10 @@ def _build_project(
             create.create_project(str(temporary), str(master), profile=profile, overwrite=True)
             edit = writer.open_for_edit(str(temporary))
             source_project = temporary
+        plan_fps = float(data.get("fps", 24))
+        project_fps = float(edit.doc.rate.num) / float(edit.doc.rate.den)
+        if plan_fps <= 0 or project_fps <= 0:
+            raise ProjectError("invalid_fps", "Plan or project has an invalid frame rate.", "Use a positive FPS in the plan and profile.")
         media_paths = sorted({str(Path(beat["file"]).expanduser().resolve()) for beat in planned})
         added = edits.add_media(edit, media_paths)
         bin_ids = {item.media: item.bin_id for item in added}
@@ -134,10 +138,10 @@ def _build_project(
             bin_id = bin_ids.get(media)
             if bin_id is None:
                 raise ProjectError("plan_media_missing", f"Planned media was not added to the bin: {media}", "Check the plan paths.")
-            start = int(beat["start_frame"])
-            end = int(beat["end_frame"])
-            source_in = max(0, int(round(float(beat.get("source_in_seconds", 0)) * int(data.get("fps", 24)))))
-            source_out = max(source_in, int(round(float(beat.get("source_out_seconds", 0)) * int(data.get("fps", 24)))) - 1)
+            start = int(round(int(beat["start_frame"]) / plan_fps * project_fps))
+            end = int(round(int(beat["end_frame"]) / plan_fps * project_fps))
+            source_in = max(0, int(round(float(beat.get("source_in_seconds", 0)) * project_fps)))
+            source_out = max(source_in, int(round(float(beat.get("source_out_seconds", 0)) * project_fps)) - 1)
             placement = timeline_edit.insert_clip(edit, bin_id, "V1", start, source_in, source_out, None)
             inserted.append({"id": beat.get("id"), "ref": placement.clips[0].ref, "start_frame": start, "end_frame": end, "file": media})
         if mix_duration > 0:
@@ -154,6 +158,8 @@ def _build_project(
             "status": "ok",
             "project": str(target),
             "profile": profile,
+            "plan_fps": plan_fps,
+            "project_fps": project_fps,
             "template": str(source_project) if template_path else None,
             "master_audio": str(master),
             "inserted": inserted,
