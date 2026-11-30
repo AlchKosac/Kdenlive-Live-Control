@@ -29,6 +29,7 @@ private:
     Core *m_core;
     QString m_pipeName;
     QString m_authToken;
+    QString m_endpointPath;
     std::unique_ptr<Server> m_server;
 };
 

@@ -26,8 +26,11 @@ initialized, stop it before shutdown, and generate a random token per process
 rather than storing a reusable credential in the project.
 
 On Windows, `bridge/live-plugin-request.ps1` is the named-pipe client used by
-the MCP wrapper. Set `KDENLIVE_MCP_LIVE_PIPE` and
-`KDENLIVE_MCP_LIVE_TOKEN` only for a running custom Kdenlive build.
+the MCP wrapper. The custom host writes a short-lived
+`kdenlive-live-control-<pid>.json` descriptor beside its executable; `live.py`
+discovers the newest descriptor automatically. The environment variables
+`KDENLIVE_MCP_LIVE_PIPE` and `KDENLIVE_MCP_LIVE_TOKEN` remain supported as an
+explicit override.
 
 ## Build
 

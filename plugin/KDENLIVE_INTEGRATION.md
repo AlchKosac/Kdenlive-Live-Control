@@ -13,8 +13,9 @@ move.
    `KdenliveLiveControl::HostBridge(pCore, this)` after the document is ready.
    Call `start()` once and keep the bridge alive for the Kdenlive process.
 3. `HostBridge` generates a random token per process and a unique pipe name
-   containing the Kdenlive PID. Expose `pipeName()` and `authToken()` to the
-   local MCP launcher only; do not store them in the project.
+   containing the Kdenlive PID. It writes a short-lived endpoint descriptor
+   beside the executable for local discovery; do not store the token in the
+   project. Explicit pipe/token environment variables still override discovery.
 4. The adapter binds `Core::currentDoc()`, `currentTimelineId()` and
    `KdenliveDoc::getTimeline()` for each request, so it does not retain a stale
    model pointer across document switches. Mutations use Kdenlive's existing

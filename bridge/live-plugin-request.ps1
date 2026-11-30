@@ -14,7 +14,7 @@ try {
     $writer.AutoFlush = $true
     $reader = [System.IO.StreamReader]::new($pipe)
     $request = $RequestJson | ConvertFrom-Json
-    $request.token = $Token
+    $request | Add-Member -NotePropertyName token -NotePropertyValue $Token -Force
     $writer.WriteLine(($request | ConvertTo-Json -Compress -Depth 20))
     $response = $reader.ReadLine()
     if (-not $response) { throw 'Live plugin returned no response.' }

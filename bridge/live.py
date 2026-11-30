@@ -40,12 +40,37 @@ def open_project(project: str, kdenlive: str) -> dict[str, str]:
     return {"project": str(path), "status": "opened_in_kdenlive", "detail": result.stdout.strip()}
 
 
-def invoke_plugin(method: str, params: dict[str, object], pipe_name: str, token: str, timeout_ms: int = 3000) -> dict[str, object]:
+def _discover_live_endpoint() -> tuple[str, str] | None:
+    candidates: list[Path] = []
+    explicit = os.environ.get("KDENLIVE_MCP_LIVE_ENDPOINT")
+    if explicit:
+        candidates.append(Path(explicit).expanduser())
+    executable = os.environ.get("KDENLIVE_MCP_KDENLIVE")
+    if executable:
+        candidates.extend(Path(executable).expanduser().resolve().parent.glob("kdenlive-live-control-*.json"))
+    runtime_root = Path(__file__).resolve().parent.parent / "container" / "versions"
+    candidates.extend(runtime_root.glob("*/runtime/bin/kdenlive-live-control-*.json"))
+    for endpoint in sorted({path.resolve() for path in candidates if path.is_file()}, key=lambda path: path.stat().st_mtime, reverse=True):
+        try:
+            payload = json.loads(endpoint.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        pipe, token = payload.get("pipe"), payload.get("token")
+        if isinstance(pipe, str) and isinstance(token, str) and pipe and token:
+            return pipe, token
+    return None
+
+
+def invoke_plugin(method: str, params: dict[str, object], pipe_name: str = "", token: str = "", timeout_ms: int = 3000) -> dict[str, object]:
     allowed_methods = {"capabilities", "get_timeline", "insert_clip", "move_clip", "trim_clip", "remove_clip", "add_mix", "set_effect"}
     if method not in allowed_methods:
         raise ProjectError("live_plugin_method_invalid", f"Unsupported live plugin method: {method}", "Use a documented timeline method.")
     if not pipe_name or not token:
-        raise ProjectError("live_plugin_not_configured", "Live plugin pipe or token is missing.", "Set KDENLIVE_MCP_LIVE_PIPE and KDENLIVE_MCP_LIVE_TOKEN.")
+        discovered = _discover_live_endpoint()
+        if discovered:
+            pipe_name, token = discovered
+    if not pipe_name or not token:
+        raise ProjectError("live_plugin_not_configured", "Live plugin pipe or token is missing.", "Start the custom Kdenlive runtime or set KDENLIVE_MCP_LIVE_PIPE and KDENLIVE_MCP_LIVE_TOKEN.")
     request = json.dumps({"id": "mcp", "method": method, "params": params}, ensure_ascii=False)
     try:
         result = subprocess.run(
