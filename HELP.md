@@ -169,7 +169,7 @@ Anotace může obsahovat také pole `keyframes`; jejich `content` se při merge
 sloučí do obsahu takeu a zachová se tak informace o objektech, které se objeví
 jen v části záběru.
 
-MCP wrapper přidává dva nástroje:
+MCP wrapper přidává vlastní nástroje:
 
 - `add_track_transition` — zapíše přechod do nové projektové kopie.
 - `apply_track_transition_live` — provede stejný zápis a následně kopii otevře v
