@@ -7,12 +7,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$pipe = New-Object -TypeName System.IO.Pipes.NamedPipeClientStream -ArgumentList '.', $PipeName, ([System.IO.Pipes.PipeDirection]::InOut), ([System.IO.Pipes.PipeOptions]::Asynchronous)
+$pipe = [System.IO.Pipes.NamedPipeClientStream]::new('.', $PipeName, [System.IO.Pipes.PipeDirection]::InOut)
 try {
     $pipe.Connect($TimeoutMilliseconds)
-    $writer = New-Object -TypeName System.IO.StreamWriter -ArgumentList $pipe
+    $writer = [System.IO.StreamWriter]::new($pipe)
     $writer.AutoFlush = $true
-    $reader = New-Object -TypeName System.IO.StreamReader -ArgumentList $pipe
+    $reader = [System.IO.StreamReader]::new($pipe)
     $request = $RequestJson | ConvertFrom-Json
     $request.token = $Token
     $writer.WriteLine(($request | ConvertTo-Json -Compress -Depth 20))
