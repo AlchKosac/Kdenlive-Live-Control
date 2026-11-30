@@ -11,6 +11,9 @@ param(
     [switch]$IncludeScenes,
     [double]$SceneThreshold = 0.35,
     [string]$Annotations = '',
+    [switch]$ExtractKeyframes,
+    [double]$KeyframeIntervalSeconds = 2,
+    [int]$KeyframeWidth = 384,
     [switch]$TranscribeMaster,
     [string]$Python = '.lipsync-venv\Scripts\python.exe',
     [string]$Model = 'tiny',
@@ -27,6 +30,7 @@ $plan = Join-Path $output 'edit-plan.json'
 $analyzer = Join-Path $PSScriptRoot 'analyze-take-folder.ps1'
 $planner = Join-Path $PSScriptRoot 'plan-edit-from-scenario.ps1'
 $annotationMerger = Join-Path $PSScriptRoot 'apply-content-annotations.ps1'
+$keyframeExtractor = Join-Path $PSScriptRoot 'extract-keyframes.ps1'
 
 $analyzeArgs = @('-MasterAudio', $MasterAudio, '-TakesFolder', $TakesFolder, '-OutputJson', $manifest,
     '-WindowSeconds', $WindowSeconds, '-SearchStepSeconds', $SearchStepSeconds, '-SceneThreshold', $SceneThreshold)
@@ -42,6 +46,25 @@ if ($Annotations) {
     if ($LASTEXITCODE -ne 0) { throw 'Content annotation merge failed.' }
     $manifest = $enrichedManifest
     $annotationsStatus = 'ok'
+}
+
+$keyframeStatus = 'skipped'
+$keyframeManifests = [System.Collections.Generic.List[string]]::new()
+if ($ExtractKeyframes) {
+    $keyframeRoot = Join-Path $output 'keyframes'
+    $mediaExtensions = @('.mp4', '.mov', '.mkv', '.webm')
+    $takeFiles = Get-ChildItem -LiteralPath $TakesFolder -File -Recurse:$Recurse |
+        Where-Object { $mediaExtensions -contains $_.Extension.ToLowerInvariant() }
+    foreach ($file in $takeFiles) {
+        $frameDirectory = Join-Path $keyframeRoot $file.BaseName
+        $frameManifest = Join-Path $keyframeRoot ($file.BaseName + '.keyframes.json')
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $keyframeExtractor -Video $file.FullName `
+            -OutputDirectory $frameDirectory -IntervalSeconds $KeyframeIntervalSeconds -Width $KeyframeWidth `
+            -OutputJson $frameManifest | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Keyframe extraction failed: $($file.FullName)" }
+        $keyframeManifests.Add($frameManifest)
+    }
+    $keyframeStatus = 'ok'
 }
 
 $transcriptStatus = 'skipped'
@@ -68,6 +91,8 @@ $planData = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
     transcript_status = $transcriptStatus
     annotations = if ($Annotations) { $manifest } else { $null }
     annotations_status = $annotationsStatus
+    keyframes = @($keyframeManifests)
+    keyframes_status = $keyframeStatus
     plan = $plan
     summary = $planData.summary
     takes = $manifestData.summary

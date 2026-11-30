@@ -214,13 +214,15 @@ Celou přípravu lze spustit jedním příkazem:
   -Scenario examples\lipsync-scenario.json `
   -OutputDirectory analysis\run-01 `
   -IncludeScenes -TranscribeMaster -Language cs `
-  -Annotations analysis\vision-annotations.json
+  -Annotations analysis\vision-annotations.json -ExtractKeyframes
 ```
 
 Výstup obsahuje `lipsync-manifest.json`, případný `transcript.json` a
 `edit-plan.json`. Pokud je předán `-Annotations`, vznikne také obohacený
 `lipsync-manifest-content.json`. Samotné vytvoření Kdenlive projektu z plánu
 zůstává oddělené, aby šel plán nejprve zkontrolovat.
+Při `-ExtractKeyframes` přibude také složka `keyframes` s JSON manifestem pro
+každý take.
 
 Plán bezpečně označí beaty bez dostatečně jistého synchronizovaného take jako
 `unresolved`; nevyplňuje je náhodným klipem. `preferred_files` je volitelná nápověda

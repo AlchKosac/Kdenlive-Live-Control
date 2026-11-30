@@ -119,6 +119,7 @@ def _run_pipeline(
     fps: int,
     include_scenes: bool,
     annotations: str | None,
+    extract_keyframes: bool,
     transcribe_master: bool,
     language: str,
     model: str,
@@ -136,6 +137,8 @@ def _run_pipeline(
         args.append("-IncludeScenes")
     if annotations:
         args.extend(["-Annotations", str(Path(annotations).expanduser().resolve())])
+    if extract_keyframes:
+        args.append("-ExtractKeyframes")
     if transcribe_master:
         args.append("-TranscribeMaster")
     result = subprocess.run(args, capture_output=True, text=True, timeout=900, check=False)
@@ -333,6 +336,7 @@ def build_extended_server():
         fps: int = 24,
         include_scenes: bool = False,
         annotations: str | None = None,
+        extract_keyframes: bool = False,
         transcribe_master: bool = False,
         language: str = "cs",
         model: str = "tiny",
@@ -340,7 +344,7 @@ def build_extended_server():
     ) -> dict[str, Any]:
         return _run_pipeline(
             master_audio, takes_folder, scenario, output_directory, fps,
-            include_scenes, annotations, transcribe_master, language, model, model_cache,
+            include_scenes, annotations, extract_keyframes, transcribe_master, language, model, model_cache,
         )
 
     @server.tool(

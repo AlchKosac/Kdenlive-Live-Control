@@ -40,8 +40,8 @@ and it does not replace a project file that Kdenlive has open in memory.
 - `bridge/plan-edit-from-scenario.ps1` — converts a lipsync manifest and
   scenario beats into a reviewable `edit-plan.json`.
 - `bridge/prepare-lipsync-pipeline.ps1` — runs take analysis, optional
-  content annotation merge, WhisperX transcription and scenario planning as
-  one reproducible command.
+  keyframe extraction, content annotation merge, WhisperX transcription and
+  scenario planning as one reproducible command.
 - `apply_content_annotations` — MCP capability for attaching external vision
   metadata to takes before planning.
 - `prepare_lipsync_pipeline` — MCP capability that runs the complete analysis
