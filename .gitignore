@@ -12,6 +12,7 @@ test/*.png
 test/**/*.png
 test/**/*.framemd5
 test/**/*.gray
+test/**/lipsync-manifest.json
 bridge/.kdenlive-match-*/
 
 # Python and Windows noise
