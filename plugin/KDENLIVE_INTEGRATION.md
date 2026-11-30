@@ -36,3 +36,13 @@ The current Windows workstation has Kdenlive binaries and Visual Studio, but no
 Qt development headers, Qt CMake package, or Ninja. Building the host fork
 therefore requires a Kdenlive/Craft or Qt development environment in addition
 to this repository.
+
+For the isolated module, use:
+
+```powershell
+.\plugin\bootstrap-qt.ps1
+.\plugin\build.ps1
+```
+
+The bootstrap stores Qt on `D:` and the build uses the installed Visual Studio
+generator; no compiler or SDK files are written into the Git repository.
