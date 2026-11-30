@@ -12,6 +12,7 @@ import os
 import subprocess
 import tempfile
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -300,7 +301,7 @@ def _append_project_history(target: Path, plan_file: Path, result: dict[str, Any
         except (OSError, json.JSONDecodeError):
             entries = []
     entries.append({
-        "generated_at_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "plan": str(plan_file),
         "project_sha256": result.get("saved_sha256"),
         "profile": result.get("profile"),
@@ -311,6 +312,29 @@ def _append_project_history(target: Path, plan_file: Path, result: dict[str, Any
     })
     history_path.write_text(json.dumps({"project": str(target), "entries": entries}, ensure_ascii=False, indent=2), encoding="utf-8")
     return str(history_path)
+
+
+def _get_project_history(project: str, max_entries: int = 50) -> dict[str, Any]:
+    target = Path(project).expanduser().resolve()
+    if target.suffix.lower() != ".kdenlive":
+        raise ProjectError("invalid_project", f"Expected a .kdenlive project: {target}", "Pass an existing Kdenlive project path.")
+    history_path = target.with_suffix(".history.json")
+    if not history_path.is_file():
+        raise ProjectError("history_not_found", f"Project history does not exist: {history_path}", "Build the project through the bridge first.")
+    try:
+        history = json.loads(history_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ProjectError("history_invalid", f"Could not read project history: {history_path}", "Repair or remove the invalid history file.") from exc
+    entries = history.get("entries", [])
+    if not isinstance(entries, list):
+        raise ProjectError("history_invalid", "Project history entries must be a JSON array.", "Repair the history file format.")
+    limit = max(1, min(int(max_entries), 500))
+    return {
+        "project": str(target),
+        "history": str(history_path),
+        "entry_count": len(entries),
+        "entries": list(reversed(entries[-limit:])),
+    }
 
 
 def _build_project(
@@ -636,6 +660,17 @@ def build_extended_server():
         loudness_range: float = 11.0,
     ) -> dict[str, Any]:
         return _normalize_audio_media(input_media, output_media, integrated_loudness, true_peak, loudness_range)
+
+    @server.tool(
+        name="get_project_history",
+        title="Get project history",
+        description="Read the bridge-generated project build history without modifying the project or opening Kdenlive.",
+    )
+    def get_project_history(
+        project: str,
+        max_entries: int = 50,
+    ) -> dict[str, Any]:
+        return _get_project_history(project, max_entries)
 
     @server.tool(
         name="build_kdenlive_project_from_plan",

@@ -321,5 +321,9 @@ Neuložené změny v Kdenlive je nutné před reloadem uložit nebo vědomě zah
 
 ## Další plán
 
-1. Zachovat jeden kanonický projekt a historii změn.
+1. Zachovat jeden kanonický projekt a historii změn — základ je hotový přes
+   `.history.json`, atomické kopie a Git historii.
 2. Prověřit skutečné live napojení; stock Kdenlive zatím neposkytuje spolehlivé veřejné API pro zápis živé timeline.
+
+Reálně tedy zbývá jeden hlavní otevřený blok: přímé in-memory ovládání živé
+timeline bez file-backed reloadu.
