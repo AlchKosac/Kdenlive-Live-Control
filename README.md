@@ -21,6 +21,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   between two sequence tracks over a frame range.
 - `bridge/mcp_server.py` — local MCP entry point that preserves upstream tools
   and adds transition plus live-refresh capabilities.
+- `bridge/match-master-audio.ps1` — finds the audio offset of a take against a
+  master track and reports correlation/confidence as JSON.
 - `bridge/README.md` — integration notes.
 - `HELP.md` — working commands, architecture and development roadmap.
 - `test/` — local test fixtures; media and generated project files are ignored

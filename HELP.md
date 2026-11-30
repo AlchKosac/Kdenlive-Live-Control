@@ -11,6 +11,7 @@
 | MLT capability catalog | Zjišťuje nativní filtry a přechody instalovaného MLT | Základ hotový |
 | Generic track transition | Přidá MLT transition mezi dvě sequence tracks v určeném rozsahu | Funkční |
 | MCP transition extension | Registruje `add_track_transition` a `apply_track_transition_live` v lokálním MCP serveru | Ověřeno v aktivním Python prostředí |
+| Master Audio Sync | Najde posun audia take vůči hlavnímu audiu korelací PCM a vrátí JSON s offsetem a jistotou | První funkční vrstva |
 
 ## Užitečné příkazy
 
@@ -57,6 +58,22 @@ projektu nebo kontrole revize, protože současný bridge je souborový a Kdenli
 mít neuložené změny v paměti. Název `-Service` musí být nativní MLT service; ověř ho
 přes `list-mlt-capabilities.ps1`.
 
+Najít začátek take v hlavním audiu:
+
+```powershell
+.\bridge\match-master-audio.ps1 `
+  -MasterAudio audio\master.wav `
+  -TakeVideo video\take_07.mp4 `
+  -WindowSeconds 4 `
+  -OutputJson analysis\take_07.audio-sync.json
+```
+
+Výstup obsahuje `master_start_seconds`, `offset_seconds`, ekvivalent v 24 fps,
+korelační skóre a `confidence`. Tato první vrstva funguje tam, kde take obsahuje
+stejný nebo dostatečně podobný referenční zvuk jako master. Samotný obrazový
+lipsync podle pohybu rtů bude další vrstva; u videí bez referenčního audia nelze
+zvukový offset určit pouze waveformem.
+
 MCP wrapper přidává dva nástroje:
 
 - `add_track_transition` — zapíše přechod do nové projektové kopie.
@@ -65,6 +82,17 @@ MCP wrapper přidává dva nástroje:
 
 To stále není interní API Kdenlive: živé zobrazení se obnovuje standardní akcí Open,
 ale editace a refresh jsou nyní jedna MCP operace.
+
+## Master audio a lipsync
+
+Master audio je časová osa. Pro každý take se nejdříve hledá jeho zvukový offset,
+potom se teprve rozhoduje o střihu podle scénáře. Plánovaná pipeline je:
+
+1. `match-master-audio.ps1` — rychlé nalezení audio offsetu.
+2. Transkript a word/phoneme timestamps — přesnější body pro dialog nebo zpěv.
+3. Vizuální kontrola rtů a skóre jistoty — nutné u take bez použitelného audia.
+4. `plan_edit_from_scenario` — výběr záběrů podle scénáře a lipsync skóre.
+5. `build_kdenlive_project_from_plan` — oddělené video/audio tracky a master audio.
 
 ## Jak probíhá editace
 
