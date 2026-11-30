@@ -176,6 +176,8 @@ MCP wrapper přidává dva nástroje:
   cesty nebo názvu souboru.
 - `prepare_lipsync_pipeline` — spustí celou přípravu manifestu, volitelnou
   transkripci, anotace a scénářový edit plan v jednom MCP volání.
+- `prepare_and_build_lipsync_project` — po přípravě automaticky vytvoří
+  Kdenlive projekt; unresolved beat nevyplní náhodným klipem.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek

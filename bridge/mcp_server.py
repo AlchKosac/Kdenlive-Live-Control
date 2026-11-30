@@ -184,7 +184,11 @@ def _build_project(
             edit = writer.open_for_edit(str(template_path))
             source_project = template_path
         else:
-            create.create_project(str(temporary), str(master), profile=profile, overwrite=True)
+            build_env = dict(os.environ)
+            build_env.setdefault("KDENLIVE_MCP_FLATPAK", "off")
+            if os.environ.get("KDENLIVE_MCP_MELT"):
+                build_env["KDENLIVE_MCP_MELT"] = os.environ["KDENLIVE_MCP_MELT"]
+            create.create_project(str(temporary), str(master), profile=profile, overwrite=True, env=build_env)
             edit = writer.open_for_edit(str(temporary))
             source_project = temporary
         plan_fps = float(data.get("fps", 24))
@@ -346,6 +350,44 @@ def build_extended_server():
             master_audio, takes_folder, scenario, output_directory, fps,
             include_scenes, annotations, extract_keyframes, transcribe_master, language, model, model_cache,
         )
+
+    @server.tool(
+        name="prepare_and_build_lipsync_project",
+        title="Prepare and build lipsync project",
+        description=(
+            "Run the lipsync analysis pipeline and build a Kdenlive project from its edit plan. "
+            "Unresolved beats are never filled with guessed media."
+        ),
+    )
+    def prepare_and_build_lipsync_project(
+        master_audio: str,
+        takes_folder: str,
+        scenario: str,
+        output_directory: str,
+        project_destination: str,
+        fps: int = 24,
+        profile: str = "hdv_1080_25p",
+        mix_duration: int = 0,
+        overwrite: bool = False,
+        template: str | None = None,
+        include_scenes: bool = False,
+        annotations: str | None = None,
+        extract_keyframes: bool = False,
+        transcribe_master: bool = False,
+        language: str = "cs",
+        model: str = "tiny",
+        model_cache: str = r"D:\ai-toolkit\models\huggingface",
+        open_live: bool = False,
+    ) -> dict[str, Any]:
+        prepared = _run_pipeline(
+            master_audio, takes_folder, scenario, output_directory, fps,
+            include_scenes, annotations, extract_keyframes, transcribe_master, language, model, model_cache,
+        )
+        built = _build_project(
+            prepared["plan"], project_destination, profile, overwrite, template,
+            mix_duration, open_live,
+        )
+        return {"pipeline": prepared, "project": built}
 
     @server.tool(
         name="build_kdenlive_project_from_plan",
