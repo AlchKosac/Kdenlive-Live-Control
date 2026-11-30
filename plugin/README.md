@@ -31,3 +31,5 @@ the MCP wrapper. Set `KDENLIVE_MCP_LIVE_PIPE` and
 
 This component requires Qt 6 Core and Network and is intended to be added to a
 Kdenlive source build. It is not loaded by the stock Windows Kdenlive binary.
+See `KDENLIVE_INTEGRATION.md` for the host hook, first milestone and build
+requirements.
