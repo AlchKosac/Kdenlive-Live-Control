@@ -109,7 +109,7 @@ Model lze stáhnout předem (váhy se necommitují do GitHubu):
 
 ```powershell
 .\bridge\setup-lipsync.ps1 -DownloadModel -Model tiny `
-  -ModelCache D:\ai-toolkit\models\huggingface
+  -ModelCache D:\ai-toolkit\models\huggingface -Language cs
 ```
 
 Při offline použití lze místo názvu modelu předat lokální adresář přes

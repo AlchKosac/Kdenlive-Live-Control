@@ -55,7 +55,11 @@ def main() -> int:
         model = whisperx.load_model(args.model_path or args.model, args.device, compute_type=args.compute_type)
         result = model.transcribe(audio, batch_size=args.batch_size, language=args.language)
         language = result.get("language") or args.language
-        align_model, metadata = whisperx.load_align_model(language_code=language, device=args.device)
+        align_model, metadata = whisperx.load_align_model(
+            language_code=language,
+            device=args.device,
+            model_cache_only=bool(args.cache_dir or os.environ.get("HF_HOME")),
+        )
         aligned = whisperx.align(
             result["segments"],
             align_model,

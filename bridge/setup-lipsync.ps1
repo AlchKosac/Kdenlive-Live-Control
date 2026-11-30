@@ -3,6 +3,7 @@ param(
     [string]$Environment = '.lipsync-venv',
     [string]$Model = 'tiny',
     [string]$ModelCache = '',
+    [string]$Language = '',
     [switch]$DownloadModel
 )
 
@@ -25,6 +26,7 @@ Write-Output "Lipsync environment ready: $python"
 Write-Output "Run: $python bridge\transcribe-master-audio.py <audio> --output-json <json> --model tiny"
 if ($DownloadModel) {
     $downloadArgs = @('--model', $Model, '--device', 'cpu', '--compute-type', 'int8')
+    if ($Language) { $downloadArgs += @('--language', $Language) }
     if ($ModelCache) { New-Item -ItemType Directory -Force -Path $ModelCache | Out-Null; $downloadArgs += @('--cache-dir', $ModelCache) }
     & $python (Join-Path $PSScriptRoot 'download-whisperx-model.py') @downloadArgs
     if ($LASTEXITCODE -ne 0) { throw "WhisperX model download failed." }
