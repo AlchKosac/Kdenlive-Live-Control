@@ -18,6 +18,7 @@ $tools = [ordered]@{
     melt = Find-Tool 'melt' 'C:\Program Files\Kdenlive\bin\melt.exe'
     ffmpeg = Find-Tool 'ffmpeg' 'C:\Program Files\Kdenlive\bin\ffmpeg.exe'
     ffprobe = Find-Tool 'ffprobe' 'C:\Program Files\Kdenlive\bin\ffprobe.exe'
+    kdenlive_render = Find-Tool 'kdenlive_render' 'C:\Program Files\Kdenlive\bin\kdenlive_render.exe'
 }
 $scripts = @('mcp_server.py', 'prepare-lipsync-pipeline.ps1', 'apply-content-annotations.ps1', 'plan-edit-from-scenario.ps1')
 $scriptStatus = [ordered]@{}
@@ -40,4 +41,8 @@ $required = @($tools.kdenlive, $tools.melt, $tools.ffmpeg, $tools.ffprobe, $whis
     whisperx = $whisperx
     models = $models
     scripts = $scriptStatus
+    render_backends = [ordered]@{
+        kdenlive_cli = [bool]$tools.kdenlive_render
+        melt_fallback = [bool]$tools.melt
+    }
 } | ConvertTo-Json -Depth 8

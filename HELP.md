@@ -125,6 +125,9 @@ Celé prostředí lze ověřit bez zápisu do projektu:
 .\bridge\diagnose-bridge.ps1 | ConvertFrom-Json | Format-List
 ```
 
+Diagnostika uvádí také dostupné render backendy: Kdenlive CLI a fallback přes
+MLT/melt.
+
 ## Render finálního videa
 
 Finální export už poskytuje upstream MCP vrstva. Nejprve lze použít
