@@ -16,6 +16,7 @@ public:
     explicit Server(QString socketName, QString authToken, Backend backend, QObject *parent = nullptr);
     bool start(QString *error = nullptr);
     void stop();
+    bool isListening() const { return m_server.isListening(); }
     QString socketName() const { return m_socketName; }
 
 private:

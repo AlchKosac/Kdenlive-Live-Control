@@ -9,15 +9,27 @@ move.
 
 1. Add `plugin/` to the Kdenlive build and link `kdenlive_live_control` with
    Qt 6 Core and Network.
-2. Compile `kdenlive_host_backend.cpp` with the Kdenlive source include roots
-   and construct `makeKdenliveBackend(pCore)` after the document is ready.
-3. Create one `KdenliveLiveControl::Server` on the Kdenlive GUI thread. Generate
-   a random token per process and a unique pipe name containing the Kdenlive PID.
+2. Compile the optional host target and construct
+   `KdenliveLiveControl::HostBridge(pCore, this)` after the document is ready.
+   Call `start()` once and keep the bridge alive for the Kdenlive process.
+3. `HostBridge` generates a random token per process and a unique pipe name
+   containing the Kdenlive PID. Expose `pipeName()` and `authToken()` to the
+   local MCP launcher only; do not store them in the project.
 4. The adapter binds `Core::currentDoc()`, `currentTimelineId()` and
    `KdenliveDoc::getTimeline()` for each request, so it does not retain a stale
    model pointer across document switches. Mutations use Kdenlive's existing
    undoable `TimelineModel` requests.
-5. Stop the server before the document is closed.
+5. Call `stop()` before the document is closed.
+
+Minimal host hook:
+
+```cpp
+m_liveBridge = std::make_unique<KdenliveLiveControl::HostBridge>(pCore, this);
+QString error;
+if (!m_liveBridge->start(&error)) {
+    qWarning() << "Live control unavailable:" << error;
+}
+```
 
 The server is not a dynamic plugin API for the stock binary. It is a small
 in-process component for a maintained Kdenlive fork, which is the safe way to

@@ -19,11 +19,15 @@ if(KDENLIVE_SOURCE_DIR)
     add_library(kdenlive_live_control_host OBJECT
         kdenlive_host_backend.cpp
         kdenlive_host_backend.h
+        kdenlive_host_bridge.cpp
+        kdenlive_host_bridge.h
     )
     target_include_directories(kdenlive_live_control_host PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${KDENLIVE_SOURCE_DIR}/src
         ${KDENLIVE_SOURCE_DIR}/src/timeline2/model
+        ${KDENLIVE_EXTRA_INCLUDE_DIRS}
     )
+    target_compile_definitions(kdenlive_live_control_host PRIVATE ${KDENLIVE_EXTRA_DEFINITIONS})
     target_link_libraries(kdenlive_live_control_host PRIVATE Qt6::Core Qt6::Network)
 endif()
