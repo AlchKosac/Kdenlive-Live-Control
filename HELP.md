@@ -206,6 +206,8 @@ MCP wrapper přidává vlastní nástroje:
   projektu.
 - `diagnose_bridge` — read-only kontrola Kdenlive, MLT, FFmpeg, WhisperX a
   modelů na D:.
+- `diagnose_live_control` — rozliší stock file-backed režim od volitelného
+  custom scripting adapteru přes `KDENLIVE_MCP_LIVE_API`.
 - `create_speed_adjusted_media` — vytvoří slowmotion nebo zrychlenou kopii;
   `speed=0.5` zpomalí video na polovinu, `speed=2.0` ho zrychlí dvojnásobně.
 - `create_logo_overlay_media` — vyrenderuje logo přes video s pozicí `x/y`,

@@ -255,6 +255,22 @@ def _diagnose_bridge(model_cache: str = r"D:\ai-toolkit\models\huggingface") -> 
         raise ProjectError("diagnose_invalid_output", "Bridge diagnosis returned invalid JSON.", "Inspect the diagnostic helper output.") from exc
 
 
+def _diagnose_live_control() -> dict[str, Any]:
+    executable = Path(os.environ.get("KDENLIVE_MCP_KDENLIVE", r"C:\Program Files\Kdenlive\bin\kdenlive.exe"))
+    adapter = os.environ.get("KDENLIVE_MCP_LIVE_API", "")
+    custom_available = bool(adapter and Path(adapter).expanduser().is_file())
+    return {
+        "mode": "custom_adapter" if custom_available else "file_backed",
+        "stock_in_memory_api": False,
+        "kdenlive": str(executable),
+        "kdenlive_available": executable.is_file(),
+        "custom_adapter": str(Path(adapter).expanduser()) if adapter else None,
+        "custom_adapter_available": custom_available,
+        "fallback": "open_project_live uses the single-instance Open action; edits remain revision-safe file-backed copies.",
+        "next_step": "Set KDENLIVE_MCP_LIVE_API to a compatible adapter executable/script only when a custom Kdenlive scripting build is installed." if not custom_available else "Custom adapter detected; keep file-backed fallback enabled for unsupported operations.",
+    }
+
+
 def _create_speed_media(input_video: str, output_video: str, speed: float, mute_audio: bool) -> dict[str, Any]:
     if speed <= 0:
         raise ProjectError("invalid_speed", "Speed must be greater than zero.", "Use a positive speed factor such as 0.5 or 2.0.")
@@ -678,6 +694,14 @@ def build_extended_server():
         model_cache: str = r"D:\ai-toolkit\models\huggingface",
     ) -> dict[str, Any]:
         return _diagnose_bridge(model_cache)
+
+    @server.tool(
+        name="diagnose_live_control",
+        title="Diagnose live control",
+        description="Report whether direct live timeline control is available and identify the safe file-backed fallback.",
+    )
+    def diagnose_live_control() -> dict[str, Any]:
+        return _diagnose_live_control()
 
     @server.tool(
         name="create_speed_adjusted_media",

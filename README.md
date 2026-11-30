@@ -64,6 +64,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   overlaps before a project build.
 - `diagnose_bridge` — read-only readiness check for the complete local bridge
   environment.
+- `diagnose_live_control` — reports stock file-backed mode or an explicitly
+  configured custom live scripting adapter.
 - `create_speed_adjusted_media` — renders a slow-motion or fast-motion copy
   with optional audio muting.
 - `create_logo_overlay_media` — renders an image/logo over video with explicit
