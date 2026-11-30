@@ -13,6 +13,8 @@ and it does not replace a project file that Kdenlive has open in memory.
 - `bridge/live.py` — Python helper used by the MCP integration.
 - `bridge/find-video-match.ps1` — fast frame matching for aligning clips by
   visual similarity.
+- `bridge/adaptive-brightness-match.ps1` — automatic brightness comparison
+  and correction recommendation for matched clips.
 - `bridge/README.md` — integration notes.
 - `test/` — local test fixtures; media and generated project files are ignored
   and are not published.
@@ -35,6 +37,22 @@ when an exact frame is unavailable.
   -Reference test\2\short_1.mp4 `
   -Candidate test\2\short_2.mp4 `
   -StartFrame 0 -EndFrame 80
+```
+
+## Implemented editing helpers
+
+| Function | Capability | Result |
+| --- | --- | --- |
+| Video Match | Finds the nearest visual continuation frame using SSIM | Ranked candidate frames |
+| Adaptive Brightness Match | Compares median luma and calculates a correction factor | Kdenlive Brightness factor recommendation |
+| Live Single-Instance Open | Reuses the visible Kdenlive window for updates | No new process per project copy |
+
+Brightness matching can be run with:
+
+```powershell
+.\bridge\adaptive-brightness-match.ps1 `
+  -Reference test\2\short_1.mp4 `
+  -Candidate test\2\short_2.mp4
 ```
 
 ## Requirements

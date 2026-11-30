@@ -27,3 +27,13 @@ the source frame rate and reports the best candidate frames:
 Use the reported frame as a candidate, then verify the actual overlap in
 Kdenlive. SSIM is a fast ranking method; it does not replace the final visual
 check when objects move independently.
+
+## Adaptive brightness matching
+
+`adaptive-brightness-match.ps1` compares median luma values and reports the
+Brightness factor to apply to the candidate clip. It suppresses corrections
+below the configured tolerance:
+
+```powershell
+.\adaptive-brightness-match.ps1 -Reference ..\test\2\short_1.mp4 -Candidate ..\test\2\short_2.mp4
+```
