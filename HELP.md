@@ -209,6 +209,12 @@ Barevná korekce, postprocessing, výřezy a maskování se řeší přes upstre
 nástroje `list_effects`, `add_effect`, `update_effect` a `remove_effect`.
 Přesný název služby a parametry je vhodné nejprve ověřit v katalogu efektů,
 protože se liší podle instalace MLT/Kdenlive.
+
+Textové overlaye a hlasitost už mají přímé upstream nástroje:
+
+- `add_title` — text na video tracku, pozice přes `align`/`vertical` nebo přesné `x/y`.
+- `set_clip_volume` — konstantní hlasitost v dB (`0` beze změny, záporné hodnoty ztlumí).
+- `set_clip_fades` — fade-in a fade-out klipu v rámech.
 - `build_kdenlive_project_from_plan` — vloží naplánované takey do skutečného
   Kdenlive projektu; master audio zůstává na A1 a video jde na V1. Parametr
   `mix_duration` přidá mix mezi sousedními beaty a `open_live=true` výsledek

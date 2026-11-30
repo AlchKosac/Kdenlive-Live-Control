@@ -62,6 +62,8 @@ and it does not replace a project file that Kdenlive has open in memory.
   with optional audio muting.
 - Upstream `list_effects`, `add_effect`, `update_effect` and `remove_effect`
   cover color correction, postprocessing, crop, transform and mask effects.
+- Upstream `add_title` supports text overlays with alignment or exact `x/y`
+  position; `set_clip_volume` and `set_clip_fades` control clip audio.
 - Upstream `list_render_presets`, `render_project` and `start_render` provide
   final video export with selectable Kdenlive presets; `get_render_job` polls
   asynchronous renders.
