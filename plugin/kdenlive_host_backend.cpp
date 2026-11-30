@@ -45,6 +45,28 @@ QString revision(Core *core, const std::shared_ptr<TimelineItemModel> &timeline)
         value += QByteArray::number(timeline->duration());
         value += '|';
         value += QByteArray::number(timeline->getClipsCount());
+        // TimelineItemModel exposes tracks and their child items through the
+        // standard QAbstractItemModel interface. Include the actual item
+        // positions and durations so a move/trim changes the revision even
+        // when the overall timeline duration does not change.
+        const QModelIndex root;
+        for (int trackRow = 0; trackRow < timeline->rowCount(root); ++trackRow) {
+            const QModelIndex trackIndex = timeline->index(trackRow, 0, root);
+            value += '|';
+            value += QByteArray::number(trackIndex.internalId());
+            for (int itemRow = 0; itemRow < timeline->rowCount(trackIndex); ++itemRow) {
+                const QModelIndex itemIndex = timeline->index(itemRow, 0, trackIndex);
+                const int itemId = static_cast<int>(itemIndex.internalId());
+                value += '|';
+                value += QByteArray::number(itemId);
+                value += ':';
+                value += QByteArray::number(timeline->getItemTrackId(itemId));
+                value += ':';
+                value += QByteArray::number(timeline->getItemPosition(itemId));
+                value += ':';
+                value += QByteArray::number(timeline->getItemPlaytime(itemId));
+            }
+        }
     }
     return QString::fromLatin1(QCryptographicHash::hash(value, QCryptographicHash::Sha256).toHex());
 }
