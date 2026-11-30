@@ -40,7 +40,7 @@ The first image-similarity pass found the strongest low-resolution visual
 match near `short_1` frame 238 and `short_2` frame 17. This is a candidate,
 not yet a committed edit; verify it in Kdenlive before finalizing.
 
-## Next action in a fresh Codex session
+## Verification recipe for a fresh Codex session
 
 1. Verify `mcp__kdenlive__diagnose_environment` reports `ready: true`.
 2. Create a new project in `test\2`, preferably `youtube_short_test.kdenlive`.

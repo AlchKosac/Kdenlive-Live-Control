@@ -38,7 +38,8 @@ and it does not replace a project file that Kdenlive has open in memory.
 - `bridge/analyze-keyframes-semantics.py` — optional local CLIP classifier for
   turning keyframes into caller-defined content tags and confidence scores.
 - `bridge/transcript-to-srt.py` — converts WhisperX segments to UTF-8 SRT
-  subtitles; Kdenlive title/subtitle placement is the next integration layer.
+  subtitles; subtitle positioning is supported through ASS position tags and
+  Kdenlive's upstream title/subtitle tools.
 - `bridge/setup-lipsync.ps1` — reproducible Python 3.12/CPU setup for that
   adapter; model weights stay outside Git.
 - `bridge/diagnose-bridge.ps1` — read-only readiness check for Kdenlive, MLT,
