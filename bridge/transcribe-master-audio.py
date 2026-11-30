@@ -24,6 +24,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.cache_dir:
         os.environ["HF_HOME"] = str(args.cache_dir)
+    elif not os.environ.get("HF_HOME"):
+        default_cache = r"D:\ai-toolkit\models\huggingface"
+        if os.path.isdir(default_cache):
+            os.environ["HF_HOME"] = default_cache
 
     if importlib.util.find_spec("whisperx") is None:
         print(
