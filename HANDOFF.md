@@ -37,8 +37,9 @@ audible soundtrack with the second audio lowered, and overall loudness/light
 normalization.
 
 The first image-similarity pass found the strongest low-resolution visual
-match near `short_1` frame 238 and `short_2` frame 17. This is a candidate,
-not yet a committed edit; verify it in Kdenlive before finalizing.
+match near `short_1` frame 238 and `short_2` frame 17. This remains a legacy
+fixture for verifying the match/fade workflow; generated test projects are not
+the user's canonical project.
 
 ## Verification recipe for a fresh Codex session
 
