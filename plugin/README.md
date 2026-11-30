@@ -15,7 +15,7 @@ undo-aware model requests.
 
 Initial protocol methods:
 
-- `capabilities` — transport and protocol version;
+- `capabilities` — transport, protocol version and supported methods;
 - backend methods such as `get_timeline`, `insert_clip`, `move_clip`, `trim_clip`,
   `remove_clip`, `add_mix`, and `set_effect` are intentionally delegated to the
   host adapter so they can use Kdenlive's current API safely.

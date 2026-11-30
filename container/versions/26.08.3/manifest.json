@@ -8,6 +8,7 @@
     "in-memory-host",
     "qlocal-json",
     "timeline-read",
+    "timeline-insert",
     "timeline-move",
     "timeline-trim",
     "timeline-delete",

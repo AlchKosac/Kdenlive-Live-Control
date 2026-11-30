@@ -108,11 +108,25 @@ QJsonObject operatorBackend(Core *core, const QString &method, const QJsonObject
     }
 
     if (method == QStringLiteral("capabilities")) {
-        return {{"success", true}, {"host", "kdenlive"}, {"timeline_backend", "TimelineModel"}, {"revision", currentRevision}};
+        return {{"success", true}, {"host", "kdenlive"}, {"timeline_backend", "TimelineModel"},
+                {"methods", QJsonArray{"capabilities", "get_timeline", "insert_clip", "move_clip", "trim_clip", "remove_clip"}},
+                {"revision", currentRevision}};
     }
 
     QJsonObject result;
     if (!checkRevision(params, currentRevision, &result)) return result;
+
+    if (method == QStringLiteral("insert_clip")) {
+        const QString binClipId = params.value(QStringLiteral("bin_clip_id")).toString();
+        const int trackId = params.value(QStringLiteral("track_id")).toInt(-1);
+        const int position = params.value(QStringLiteral("position")).toInt(-1);
+        const bool useTargets = params.value(QStringLiteral("use_targets")).toBool(false);
+        const int finalMove = params.contains(QStringLiteral("final_move")) ? params.value(QStringLiteral("final_move")).toInt() : -1;
+        if (binClipId.isEmpty() || trackId < 0 || position < 0) return failure(QStringLiteral("invalid_insert_clip_params"));
+        int insertedId = -1;
+        const bool ok = timeline->requestClipInsertion(binClipId, trackId, position, insertedId, true, true, useTargets, finalMove);
+        return ok ? QJsonObject{{"success", true}, {"clip_id", insertedId}, {"revision", revision(core, timeline)}} : failure(QStringLiteral("insert_rejected"));
+    }
 
     if (method == QStringLiteral("move_clip")) {
         const int clipId = params.value("clip_id").toInt(-1);

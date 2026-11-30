@@ -38,11 +38,11 @@ reach the private timeline model without simulating UI input.
 
 ## Implemented first milestone
 
-The host adapter implements `capabilities`, `get_timeline`, `move_clip`,
-`trim_clip` and `remove_clip`. Mutations require the revision returned by
+The host adapter implements `capabilities`, `get_timeline`, `insert_clip`,
+`move_clip`, `trim_clip` and `remove_clip`. Mutations require the revision returned by
 `get_timeline` and return a new revision after a successful undoable operation.
-Insertion, mix and effect operations remain delegated/unsupported until their
-host-side argument mapping is finalized.
+Mix and effect operations remain delegated/unsupported until their host-side
+argument mapping is finalized.
 
 ## Build environment
 
